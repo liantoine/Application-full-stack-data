@@ -7,6 +7,13 @@
 
 <p><a href="/items/new">Proposer un objet</a></p>
 
+{# GET : la recherche reste dans l'URL (lien partageable, bouton retour) #}
+<form method="get" action="/items" class="recherche">
+  <label for="q">Rechercher un objet</label>
+  <input type="search" id="q" name="q" value="{{ q }}" maxlength="100" placeholder="Titre">
+  <button type="submit">Rechercher</button>
+</form>
+
 {% if items %}
   <table>
     <thead>

@@ -63,8 +63,11 @@ class ApiClient:
     def me(self, token: str | None) -> dict[str, Any]:
         return self._send("GET", "/auth/me", token=token)
 
-    def list_items(self, limit: int = 20) -> list[dict[str, Any]]:
-        return self._send("GET", "/items", params={"limit": limit})
+    def list_items(self, limit: int = 20, q: str | None = None) -> list[dict[str, Any]]:
+        params: dict[str, Any] = {"limit": limit}
+        if q:
+            params["q"] = q
+        return self._send("GET", "/items", params=params)
 
     def get_item(self, item_id: int) -> dict[str, Any]:
         return self._send("GET", f"/items/{item_id}")

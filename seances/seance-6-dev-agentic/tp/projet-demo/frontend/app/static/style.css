@@ -75,3 +75,10 @@ nav form button {
 .avis li      { padding: 0.5rem 0; border-bottom: 1px solid var(--couleur-bordure); }
 .avis p       { margin: 0.25rem 0 0; }
 td form       { margin-bottom: 0.5rem; }
+
+.recherche {
+  display: flex;
+  align-items: center;
+  max-width: none;
+  margin-bottom: 1rem;
+}

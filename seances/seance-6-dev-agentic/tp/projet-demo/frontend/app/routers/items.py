@@ -11,9 +11,10 @@ router = APIRouter()
 
 
 @router.get("/items", response_class=HTMLResponse)
-def list_items_page(request: Request) -> HTMLResponse:
-    items = api_client.list_items()
-    return templates.TemplateResponse(request, "items/list.html", {"items": items})
+def list_items_page(request: Request, q: str = "") -> HTMLResponse:
+    q = q.strip()
+    items = api_client.list_items(q=q or None)
+    return templates.TemplateResponse(request, "items/list.html", {"items": items, "q": q})
 
 
 # Avant /items/{item_id}, sinon "new" est lu comme un item_id
