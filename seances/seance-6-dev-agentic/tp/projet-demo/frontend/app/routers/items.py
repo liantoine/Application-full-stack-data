@@ -1,4 +1,5 @@
 from typing import Annotated, Any
+from urllib.parse import urlencode
 
 from fastapi import APIRouter, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
@@ -9,14 +10,41 @@ from app.templating import templates
 
 router = APIRouter()
 
+PAR_PAGE = 10
+
 
 @router.get("/items", response_class=HTMLResponse)
-def list_items_page(request: Request, q: str = "", disponible: bool = False) -> HTMLResponse:
+def list_items_page(
+    request: Request, q: str = "", disponible: bool = False, page: int = 1
+) -> HTMLResponse:
     q = q.strip()
-    # Case non cochée : on ne filtre pas (et pas "seulement les indisponibles")
-    items = api_client.list_items(q=q or None, disponible=True if disponible else None)
+    page = max(page, 1)
+    # Case non cochée : on ne filtre pas (et pas "seulement les indisponibles").
+    # On demande un objet de plus que la page : s'il revient, il y a une page suivante.
+    items = api_client.list_items(
+        skip=(page - 1) * PAR_PAGE,
+        limit=PAR_PAGE + 1,
+        q=q or None,
+        disponible=True if disponible else None,
+    )
+
+    def lien_page(numero: int) -> str:
+        # Garde la recherche et le filtre d'une page à l'autre
+        params = {"q": q, "disponible": "true" if disponible else "", "page": numero if numero > 1 else ""}
+        query = urlencode({cle: valeur for cle, valeur in params.items() if valeur})
+        return f"/items?{query}" if query else "/items"
+
     return templates.TemplateResponse(
-        request, "items/list.html", {"items": items, "q": q, "disponible": disponible}
+        request,
+        "items/list.html",
+        {
+            "items": items[:PAR_PAGE],
+            "q": q,
+            "disponible": disponible,
+            "page": page,
+            "lien_precedent": lien_page(page - 1) if page > 1 else None,
+            "lien_suivant": lien_page(page + 1) if len(items) > PAR_PAGE else None,
+        },
     )
 
 

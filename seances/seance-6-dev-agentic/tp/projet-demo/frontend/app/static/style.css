@@ -76,6 +76,8 @@ nav form button {
 .avis p       { margin: 0.25rem 0 0; }
 td form       { margin-bottom: 0.5rem; }
 
+.pagination { display: flex; gap: 1rem; }
+
 .recherche {
   display: flex;
   align-items: center;

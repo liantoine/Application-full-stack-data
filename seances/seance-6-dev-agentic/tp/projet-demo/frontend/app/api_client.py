@@ -64,9 +64,9 @@ class ApiClient:
         return self._send("GET", "/auth/me", token=token)
 
     def list_items(
-        self, limit: int = 20, q: str | None = None, disponible: bool | None = None
+        self, skip: int = 0, limit: int = 20, q: str | None = None, disponible: bool | None = None
     ) -> list[dict[str, Any]]:
-        params: dict[str, Any] = {"limit": limit}
+        params: dict[str, Any] = {"skip": skip, "limit": limit}
         if q:
             params["q"] = q
         if disponible is not None:

@@ -30,6 +30,15 @@
       {% endfor %}
     </tbody>
   </table>
+  {% if lien_precedent or lien_suivant %}
+    <p class="pagination">
+      {% if lien_precedent %}<a href="{{ lien_precedent }}">Précédent</a>{% endif %}
+      <span>Page {{ page }}</span>
+      {% if lien_suivant %}<a href="{{ lien_suivant }}">Suivant</a>{% endif %}
+    </p>
+  {% endif %}
+{% elif page > 1 %}
+  <p>Cette page est vide. <a href="/items">Revenir à la première page</a></p>
 {% elif q or disponible %}
   <p>Aucun objet ne correspond à votre recherche. <a href="/items">Voir tous les objets</a></p>
 {% else %}
