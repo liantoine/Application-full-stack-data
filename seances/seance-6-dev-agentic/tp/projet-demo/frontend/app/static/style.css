@@ -79,6 +79,7 @@ td form       { margin-bottom: 0.5rem; }
 .recherche {
   display: flex;
   align-items: center;
+  gap: 1rem;
   max-width: none;
   margin-bottom: 1rem;
 }

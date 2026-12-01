@@ -11,10 +11,13 @@ router = APIRouter()
 
 
 @router.get("/items", response_class=HTMLResponse)
-def list_items_page(request: Request, q: str = "") -> HTMLResponse:
+def list_items_page(request: Request, q: str = "", disponible: bool = False) -> HTMLResponse:
     q = q.strip()
-    items = api_client.list_items(q=q or None)
-    return templates.TemplateResponse(request, "items/list.html", {"items": items, "q": q})
+    # Case non cochée : on ne filtre pas (et pas "seulement les indisponibles")
+    items = api_client.list_items(q=q or None, disponible=True if disponible else None)
+    return templates.TemplateResponse(
+        request, "items/list.html", {"items": items, "q": q, "disponible": disponible}
+    )
 
 
 # Avant /items/{item_id}, sinon "new" est lu comme un item_id

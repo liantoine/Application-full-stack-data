@@ -11,6 +11,7 @@
 <form method="get" action="/items" class="recherche">
   <label for="q">Rechercher un objet</label>
   <input type="search" id="q" name="q" value="{{ q }}" maxlength="100" placeholder="Titre">
+  <label><input type="checkbox" name="disponible" value="true" {% if disponible %}checked{% endif %}> Disponibles seulement</label>
   <button type="submit">Rechercher</button>
 </form>
 
