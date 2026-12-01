@@ -30,6 +30,8 @@
       {% endfor %}
     </tbody>
   </table>
+{% elif q or disponible %}
+  <p>Aucun objet ne correspond à votre recherche. <a href="/items">Voir tous les objets</a></p>
 {% else %}
   <p>Aucun objet pour le moment.</p>
 {% endif %}
