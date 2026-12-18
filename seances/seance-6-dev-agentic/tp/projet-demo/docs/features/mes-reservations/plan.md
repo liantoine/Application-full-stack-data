@@ -56,28 +56,32 @@ Décisions techniques :
 
 - **Objectif** : fermer la fuite avant d'ajouter des informations aux réponses.
 - **Fichiers touchés** :
+  - `backend/app/models/reservation.py` (propriété `avis_laisse`, ajoutée en cours d'étape)
   - `backend/app/schemas/reservation.py`
   - `backend/app/repositories/reservation.py`
   - `backend/app/services/reservation.py`
   - `backend/app/routers/reservations.py`
-  - `backend/app/schemas/avis.py`, `backend/app/routers/avis.py` (réputation sans `reservation_id`)
+  - `backend/app/schemas/avis.py` (réputation sans `reservation_id` ; le router des avis et ses
+    tests n'ont finalement pas eu à changer)
   - `backend/tests/conftest.py` (fixture `item_tente` à Carol)
   - `backend/tests/test_visibilite.py` (nouveau)
   - `backend/tests/test_autorisation.py`
-  - `backend/tests/test_avis.py`
   - `frontend/app/routers/items.py`, `frontend/app/templates/items/detail.html` (avis laissé lu
     sur la réservation, plus dans la réputation)
 - **Changements** :
-  - `ReservationRepository.list_pour(user_id)` et `ReservationRepository.list(item_id=...)`.
+  - `ReservationRepository.list_pour(user_id)` et `ReservationRepository.list_par_item(item_id)`
+    (remplace `list`).
   - `ReservationService.lister(current_user_id, item_id=None, ...)` -> `list[ReservationRead]`,
     emprunteur vidé pour les tiers ; `obtenir_pour` -> `RessourceIntrouvable` pour un tiers.
   - `ReservationRead.borrower_id: int | None` ; `avis_laisse` ajouté dès cette étape pour que
-    la page de l'annonce n'ait plus besoin de `reservation_id` dans la réputation.
+    la page de l'annonce n'ait plus besoin de `reservation_id` dans la réputation. Vidé aussi
+    pour un tiers (relevé à la revue, voir `review.md`).
   - Matrice : `GET /reservations/{resa}` par Carol passe de 200 à 404, ligne Alice ajoutée.
 - **Tests à écrire** :
   - `test_ac_05_1_la_liste_sans_objet_ne_montre_que_mes_reservations`
   - `test_ac_05_2_un_tiers_ne_peut_pas_identifier_l_emprunteur`
   - `test_ac_05_2_la_reputation_ne_relie_pas_un_avis_a_une_reservation`
+  - `test_ac_05_2_un_tiers_ne_sait_pas_quel_pret_a_recu_un_avis` (ajouté à la revue)
   - `test_ac_05_3_emprunteur_et_preteur_voient_l_emprunteur` (paramétré Alice, Bob)
   - `test_ac_05_4_detail_refuse_a_un_tiers_comme_introuvable`
   - `test_ac_05_5_detail_visible_par_emprunteur_et_preteur` (paramétré Alice, Bob)
@@ -134,7 +138,9 @@ Décisions techniques :
   - `frontend/app/templates/reservations/mes_reservations.html` (nouveau)
   - `frontend/app/templates/base.html` (lien dans le menu)
   - `frontend/requirements.txt`, `frontend/Dockerfile`, `docker-compose.yml` (pytest, dossier tests)
-  - `frontend/pytest.ini`, `frontend/tests/conftest.py`, `frontend/tests/test_mes_reservations.py` (nouveaux)
+  - `frontend/pytest.ini`, `frontend/tests/__init__.py`, `frontend/tests/conftest.py`,
+    `frontend/tests/test_mes_reservations.py` (nouveaux)
+  - `AGENTS.md` (commande des tests frontend, commit à part)
 - **Changements** :
   - `ApiClient.list_mes_reservations(token, statut)`.
   - Sans cookie : redirection vers `/connexion?suivant=/mes-reservations`.
@@ -212,7 +218,7 @@ Décisions techniques :
 | AC-04.4 | `test_ac_04_4_lien_avis_ou_avis_laisse` | 4 |
 | AC-04.5 | `test_ac_04_5_action_sur_une_reservation_plus_active` | 4 |
 | AC-05.1 | `test_ac_05_1_la_liste_sans_objet_ne_montre_que_mes_reservations` | 1 |
-| AC-05.2 | `test_ac_05_2_un_tiers_ne_peut_pas_identifier_l_emprunteur`, `test_ac_05_2_la_reputation_ne_relie_pas_un_avis_a_une_reservation` | 1 |
+| AC-05.2 | `test_ac_05_2_un_tiers_ne_peut_pas_identifier_l_emprunteur`, `test_ac_05_2_la_reputation_ne_relie_pas_un_avis_a_une_reservation`, `test_ac_05_2_un_tiers_ne_sait_pas_quel_pret_a_recu_un_avis` | 1 |
 | AC-05.3 | `test_ac_05_3_emprunteur_et_preteur_voient_l_emprunteur` | 1 |
 | AC-05.4 | `test_ac_05_4_detail_refuse_a_un_tiers_comme_introuvable` | 1 |
 | AC-05.5 | `test_ac_05_5_detail_visible_par_emprunteur_et_preteur` | 1 |

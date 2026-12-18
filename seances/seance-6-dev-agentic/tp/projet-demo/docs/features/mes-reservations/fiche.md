@@ -254,7 +254,11 @@ Restent ouvertes :
 
 - Annuler ou clôturer la réservation d'un autre renvoie toujours « pas le droit », ce qui
   confirme qu'elle existe. Moins grave que le détail (on n'apprend rien de son contenu) ; à
-  aligner dans une feature suivante si besoin.
+  aligner dans une feature suivante si besoin. Même chose pour laisser un avis sur la
+  réservation d'un autre (relevé à la revue).
+- Les avis sont publics et signés : si un objet n'a qu'un prêt terminé et un seul avis, on
+  devine encore qui l'a emprunté à ces dates. Limite assumée du choix fait pour la feature avis
+  (relevé à la revue).
 
 Non vérifié dans le code :
 
