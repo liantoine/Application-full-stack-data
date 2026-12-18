@@ -42,9 +42,9 @@ Décisions techniques :
   `test_ac_02_4_suppression_avec_historique`, `test_ac_02_5_un_tiers_ne_peut_pas_supprimer`,
   `test_ac_02_6_seconde_suppression_introuvable`, `test_ac_01_3_modification_enregistree`,
   `test_ac_01_4_description_videe`, `test_ac_01_5_modification_invalide_refusee`.
-- Matrice d'autorisation : la suppression par Alice visait un objet avec une réservation
-  active ; elle vise maintenant un objet sans réservation (`item_tente` n'est pas à Alice :
-  nouvel objet d'Alice dans le test).
+- Matrice d'autorisation : la suppression par Alice vise un objet qui a une réservation
+  active (`reservation_bob`) : 204 devient 409, comme les lignes des avis où l'utilisateur
+  passe l'autorisation puis bute sur une règle. Le 204 est couvert par `test_ac_02_4`.
 - **Vérification** : « casser la règle » en retirant le contrôle, `test_ac_02_3` doit passer au
   rouge.
 
