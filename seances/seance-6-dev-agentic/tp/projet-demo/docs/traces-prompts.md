@@ -82,6 +82,19 @@ la V1 : aucun test de `q` et `disponible` côté API, `%` et `_` non échappés 
    du 422, les bornes, et raisonner sur « casser la règle » pour chaque test. Voir
    [features/liste/review.md](features/liste/review.md).
 
+## Modifier et supprimer son annonce (2026-12-18, PR #8)
+
+1. Fiche avec le skill `fiche-feature`. En lisant le code, l'agent relève que la suppression
+   d'un objet efface en cascade ses réservations, y compris celles en cours : la fiche ajoute
+   un refus de suppression tant qu'une réservation est active.
+2. Plan en trois étapes (règle backend, modification, suppression), un commit par étape.
+3. Recette avec deux comptes (propriétaire et tiers) : conforme.
+4. Revue par un agent à contexte vierge. Prompt en plus de la checklist : ordre des contrôles
+   de la suppression, pas de suppression par GET, case décochée, formulaire de création
+   réutilisé, cas 401/403/404 des quatre routes, cohérence du faux `api_client` avec la vraie
+   API. Défaut trouvé : l'ordre des refus (voir
+   [features/gerer-annonce/review.md](features/gerer-annonce/review.md)).
+
 ## Relecture de la PR #1 (2026-12-18, PR #4)
 
 Relecture à contexte vierge de la feature avis, trois semaines après sa fusion. Prompt : relire
