@@ -1,6 +1,6 @@
 from datetime import date
 
-from sqlalchemy import Select, or_, select
+from sqlalchemy import Select, case, or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.models.item import Item
@@ -14,24 +14,42 @@ class ReservationRepository:
     def get(self, reservation_id: int) -> Reservation | None:
         return self.db.get(Reservation, reservation_id)
 
-    def list_par_item(self, item_id: int, *, skip: int = 0, limit: int = 20) -> list[Reservation]:
+    def list_par_item(
+        self, item_id: int, *, statut: str | None = None, skip: int = 0, limit: int = 20
+    ) -> list[Reservation]:
         stmt = select(Reservation).where(Reservation.item_id == item_id)
-        return self._executer(stmt, skip, limit)
+        return self._executer(stmt, statut, skip, limit)
 
-    def list_pour(self, user_id: int, *, skip: int = 0, limit: int = 20) -> list[Reservation]:
+    def list_pour(
+        self, user_id: int, *, statut: str | None = None, skip: int = 0, limit: int = 20
+    ) -> list[Reservation]:
         # Celles que j'emprunte et celles faites sur mes objets
         stmt = (
             select(Reservation)
             .join(Reservation.item)
             .where(or_(Reservation.borrower_id == user_id, Item.owner_id == user_id))
         )
-        return self._executer(stmt, skip, limit)
+        return self._executer(stmt, statut, skip, limit)
 
-    def _executer(self, stmt: Select, skip: int, limit: int) -> list[Reservation]:
-        # L'item sert au contrôle de visibilité : chargé en une requête, pas une par ligne
+    def _executer(self, stmt: Select, statut: str | None, skip: int, limit: int) -> list[Reservation]:
+        if statut is not None:
+            stmt = stmt.where(Reservation.statut == statut)
+        active = Reservation.statut == "active"
         stmt = (
-            stmt.options(selectinload(Reservation.item))
-            .order_by(Reservation.date_debut, Reservation.id)
+            # Objet, propriétaire, emprunteur et avis chargés en une requête chacun, pas par ligne
+            stmt.options(
+                selectinload(Reservation.item).selectinload(Item.owner),
+                selectinload(Reservation.borrower),
+                selectinload(Reservation.avis),
+            )
+            # Ce qui demande une action d'abord : actives de la plus proche à la plus lointaine,
+            # puis l'historique du plus récent au plus ancien
+            .order_by(
+                case((active, 0), else_=1),
+                case((active, Reservation.date_debut)),
+                Reservation.date_debut.desc(),
+                Reservation.id.desc(),
+            )
             .offset(skip)
             .limit(limit)
         )

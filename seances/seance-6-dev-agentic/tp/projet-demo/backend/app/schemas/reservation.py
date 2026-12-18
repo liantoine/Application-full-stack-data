@@ -3,6 +3,10 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from app.schemas.user import OwnerRead
+
+StatutReservation = Literal["active", "annulee", "terminee"]
+
 
 class ReservationCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -25,13 +29,24 @@ class ReservationUpdate(BaseModel):
     statut: Literal["annulee", "terminee"]
 
 
+class ItemResumeRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    titre: str
+    owner: OwnerRead
+
+
 class ReservationRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
     item_id: int
-    borrower_id: int | None  # None pour un tiers : il voit le créneau, pas qui l'a pris
+    item: ItemResumeRead  # de quoi afficher la ligne sans rappeler l'API pour chaque objet
+    # Les deux à None pour un tiers : il voit le créneau, pas qui l'a pris
+    borrower_id: int | None
+    borrower: OwnerRead | None
     date_debut: date
     date_fin: date
-    statut: Literal["active", "annulee", "terminee"]
+    statut: StatutReservation
     avis_laisse: bool

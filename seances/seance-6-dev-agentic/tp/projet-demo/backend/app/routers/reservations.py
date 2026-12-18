@@ -2,7 +2,9 @@ from fastapi import APIRouter, Path, Query
 
 from app.api.deps import CurrentUser, ReservationServiceDep
 from app.models.reservation import Reservation
-from app.schemas.reservation import ReservationCreate, ReservationRead, ReservationUpdate
+from app.schemas.reservation import (
+    ReservationCreate, ReservationRead, ReservationUpdate, StatutReservation,
+)
 
 router = APIRouter(prefix="/reservations", tags=["reservations"])
 
@@ -27,10 +29,13 @@ def list_reservations(
     current_user: CurrentUser,
     service: ReservationServiceDep,
     item_id: int | None = Query(default=None, ge=1),
+    statut: StatutReservation | None = Query(default=None),
     skip: int = Query(default=0, ge=0),
     limit: int = Query(default=20, ge=1, le=100),
 ) -> list[ReservationRead]:
-    return service.lister(current_user_id=current_user.id, item_id=item_id, skip=skip, limit=limit)
+    return service.lister(
+        current_user_id=current_user.id, item_id=item_id, statut=statut, skip=skip, limit=limit
+    )
 
 
 @router.get("/{reservation_id}", response_model=ReservationRead)

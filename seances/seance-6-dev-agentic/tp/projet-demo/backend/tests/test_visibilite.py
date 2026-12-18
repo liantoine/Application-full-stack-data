@@ -36,7 +36,7 @@ def test_ac_05_1_la_liste_sans_objet_ne_montre_que_mes_reservations(
 
 
 def test_ac_05_2_un_tiers_ne_peut_pas_identifier_l_emprunteur(
-    client_carol: TestClient, reservation_bob: Reservation, item_velo: Item
+    client_carol: TestClient, reservation_bob: Reservation, item_velo: Item, alice: User
 ) -> None:
     response = client_carol.get("/reservations", params={"item_id": item_velo.id})
 
@@ -45,7 +45,13 @@ def test_ac_05_2_un_tiers_ne_peut_pas_identifier_l_emprunteur(
     assert response.json() == [{
         "id": reservation_bob.id,
         "item_id": item_velo.id,
+        "item": {
+            "id": item_velo.id,
+            "titre": "Vélo de ville",
+            "owner": {"id": alice.id, "display_name": "Alice"},
+        },
         "borrower_id": None,
+        "borrower": None,
         "date_debut": "2026-09-01",
         "date_fin": "2026-09-05",
         "statut": "active",
@@ -77,6 +83,7 @@ def test_ac_05_3_emprunteur_et_preteur_voient_l_emprunteur(
 
     [vue] = response.json()
     assert vue["borrower_id"] == bob.id
+    assert vue["borrower"] == {"id": bob.id, "display_name": "Bob"}
 
 
 def test_ac_05_3_le_masquage_ne_modifie_pas_la_base(
