@@ -82,6 +82,13 @@ class ApiClient:
     def list_reservations(self, token: str | None, item_id: int) -> list[dict[str, Any]]:
         return self._send("GET", "/reservations", token=token, params={"item_id": item_id})
 
+    def list_mes_reservations(self, token: str | None, statut: str | None = None) -> list[dict[str, Any]]:
+        # Sans item_id : celles que j'emprunte et celles faites sur mes objets
+        params: dict[str, Any] = {"limit": 100}
+        if statut:
+            params["statut"] = statut
+        return self._send("GET", "/reservations", token=token, params=params)
+
     def create_reservation(
         self, token: str | None, item_id: int, date_debut: date, date_fin: date
     ) -> dict[str, Any]:

@@ -99,6 +99,14 @@ def item_velo(db: Session, alice: User) -> Item:
 
 
 @pytest.fixture
+def item_tente(db: Session, carol: User) -> Item:
+    item = Item(owner_id=carol.id, titre="Tente 2 places", tarif_jour=Decimal("12.00"))
+    db.add(item)
+    db.flush()
+    return item
+
+
+@pytest.fixture
 def reservation_bob(db: Session, item_velo: Item, bob: User) -> Reservation:
     """Bob emprunte le vélo d'Alice du 1er au 5 septembre."""
     reservation = Reservation(

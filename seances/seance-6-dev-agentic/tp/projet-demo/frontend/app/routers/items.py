@@ -85,11 +85,9 @@ def create_item(
 
 def contexte_annonce(item_id: int, token: str | None) -> dict[str, Any]:
     """Données de la page annonce, partagées avec les formulaires qui la réaffichent en erreur."""
-    reputation = api_client.get_reputation(item_id)
     contexte: dict[str, Any] = {
         "item": api_client.get_item(item_id),
-        "reputation": reputation,
-        "avis_par_reservation": {a["reservation_id"] for a in reputation["avis"]},
+        "reputation": api_client.get_reputation(item_id),
         "reservations": None,
         "moi": None,
     }

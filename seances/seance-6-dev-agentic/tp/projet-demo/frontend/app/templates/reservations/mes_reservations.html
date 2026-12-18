@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Mes réservations - GearShare{% endblock %}
+
+{# Les boutons ne servent qu'à l'affichage : l'API revérifie qui a le droit de quoi #}
+{% macro bouton(reservation, statut_cible, texte) %}
+  <form method="post" action="/reservations/{{ reservation.id }}">
+    <input type="hidden" name="statut" value="{{ statut_cible }}">
+    <input type="hidden" name="retour" value="{{ retour }}">
+    <button type="submit">{{ texte }}</button>
+  </form>
+{% endmacro %}
+
+{% macro ligne(reservation, personne, preteur) %}
+  <tr>
+    <td><a href="/items/{{ reservation.item.id }}">{{ reservation.item.titre }}</a></td>
+    <td>{{ personne.display_name }}</td>
+    <td>{{ reservation.date_debut }}</td>
+    <td>{{ reservation.date_fin }}</td>
+    <td>{{ libelles[reservation.statut] }}</td>
+    <td>
+      {% if reservation.statut == "active" %}
+        {{ bouton(reservation, "annulee", "Annuler") }}
+        {% if preteur %}{{ bouton(reservation, "terminee", "Clôturer (matériel rendu)") }}{% endif %}
+      {% elif reservation.statut == "terminee" and not preteur %}
+        {% if reservation.avis_laisse %}
+          Avis laissé
+        {% else %}
+          <a href="/items/{{ reservation.item.id }}">Laisser un avis</a>
+        {% endif %}
+      {% endif %}
+    </td>
+  </tr>
+{% endmacro %}
+
+{% block content %}
+<h1>Mes réservations</h1>
+
+{% if request.query_params.get("action") == "annulee" %}
+  <p class="alerte alerte-succes">Réservation annulée.</p>
+{% elif request.query_params.get("action") == "terminee" %}
+  <p class="alerte alerte-succes">Prêt clôturé.</p>
+{% endif %}
+{% if request.query_params.get("erreur") == "conflit" %}
+  <p class="alerte alerte-erreur">Cette réservation n'est plus active, son statut n'a pas changé.</p>
+{% endif %}
+
+<form method="get" action="/mes-reservations" class="recherche">
+  <label for="statut">Statut</label>
+  <select id="statut" name="statut">
+    <option value="">Tous</option>
+    {% for valeur, libelle in libelles.items() %}
+      <option value="{{ valeur }}" {% if statut == valeur %}selected{% endif %}>{{ libelle }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">Filtrer</button>
+</form>
+
+{% if statut and not emprunts and not prets %}
+  <p>Aucune réservation « {{ libelles[statut] }} ». <a href="/mes-reservations">Voir toutes mes réservations</a></p>
+{% else %}
+
+<section id="emprunts">
+  <h2>Mes emprunts</h2>
+  {% if emprunts %}
+    <table>
+      <thead>
+        <tr><th>Objet</th><th>Propriétaire</th><th>Du</th><th>Au</th><th>Statut</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for reservation in emprunts %}{{ ligne(reservation, reservation.item.owner, false) }}{% endfor %}
+      </tbody>
+    </table>
+  {% elif statut %}
+    <p>Aucun emprunt « {{ libelles[statut] }} ».</p>
+  {% else %}
+    <p>Vous n'avez aucun emprunt.</p>
+  {% endif %}
+</section>
+
+<section id="prets">
+  <h2>Prêts de mes objets</h2>
+  {% if prets %}
+    <table>
+      <thead>
+        <tr><th>Objet</th><th>Emprunteur</th><th>Du</th><th>Au</th><th>Statut</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for reservation in prets %}{{ ligne(reservation, reservation.borrower, true) }}{% endfor %}
+      </tbody>
+    </table>
+  {% elif statut %}
+    <p>Aucun prêt « {{ libelles[statut] }} » sur vos objets.</p>
+  {% else %}
+    <p>Aucun de vos objets n'a été réservé.</p>
+  {% endif %}
+</section>
+
+{% endif %}
+{% endblock %}

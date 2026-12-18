@@ -13,6 +13,7 @@ Prêt de matériel entre particuliers. Projet du module full stack (séances 1 �
   - `alembic/versions/` migrations, `tests/` tests pytest
 - `frontend/` : FastAPI + Jinja2, rendu serveur. Port 8080. N'accède jamais à la base,
   seulement à l'API via `app/api_client.py`. Jeton dans un cookie HttpOnly.
+  `tests/` : affichage et redirections, avec un faux `api_client` (pas de backend).
 - `docs/` : choix techniques, `docs/features/<nom>/` fiche et plan de chaque feature,
   `docs/templates/` modèles de fiche et de plan.
 
@@ -24,6 +25,7 @@ docker compose up --build                  # db + migrate + backend + frontend
 docker compose exec db createdb -U gearshare gearshare_test   # une fois, base de test
 docker compose run --rm backend pytest     # tous les tests
 docker compose run --rm backend pytest -k avis
+docker compose run --rm --no-deps frontend pytest   # tests du frontend
 docker compose run --rm backend alembic revision --autogenerate -m "message"
 docker compose run --rm backend alembic upgrade head
 docker compose run --rm backend alembic downgrade -1

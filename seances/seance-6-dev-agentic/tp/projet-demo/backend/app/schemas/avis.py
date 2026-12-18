@@ -13,19 +13,27 @@ class AvisCreate(BaseModel):
     commentaire: str | None = Field(default=None, max_length=1000)
 
 
-class AvisRead(BaseModel):
+class AvisPublicRead(BaseModel):
+    """Avis tel que le voit tout le monde. Pas de reservation_id : avec le nom de l'auteur,
+    il dirait qui a emprunté sur quel créneau."""
+
     model_config = ConfigDict(from_attributes=True)
 
     id: int
-    reservation_id: int
     note: int
     commentaire: str | None
     auteur: OwnerRead
     created_at: datetime
 
 
+class AvisRead(AvisPublicRead):
+    """Réponse à la création, vue seulement par l'auteur."""
+
+    reservation_id: int
+
+
 class ReputationRead(BaseModel):
     item_id: int
     nombre_avis: int
     note_moyenne: float | None  # None sans avis : pas de 0/5 trompeur
-    avis: list[AvisRead]
+    avis: list[AvisPublicRead]

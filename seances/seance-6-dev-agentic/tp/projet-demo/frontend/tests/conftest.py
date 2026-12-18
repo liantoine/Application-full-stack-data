@@ -1,0 +1,113 @@
+"""Le frontend est testé sans backend : les méthodes de api_client sont remplacées par un faux.
+
+Ces tests vérifient l'affichage et les redirections. Les règles (qui voit quoi, qui peut
+annuler) sont testées côté backend.
+"""
+
+import os
+import re
+from collections.abc import Iterator
+from typing import Any
+
+os.environ.setdefault("API_BASE_URL", "http://backend.invalid")  # lu à l'import de api_client
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.api_client import ApiError, api_client
+from app.main import app
+
+ALICE = {"id": 1, "email": "alice@esiee.fr", "display_name": "Alice"}
+BOB = {"id": 2, "email": "bob@esiee.fr", "display_name": "Bob"}
+CAROL = {"id": 3, "email": "carol@esiee.fr", "display_name": "Carol"}
+UTILISATEURS = {f"jeton-{u['id']}": u for u in (ALICE, BOB, CAROL)}
+STATUTS = ("active", "annulee", "terminee")
+
+
+def _public(utilisateur: dict) -> dict:
+    return {"id": utilisateur["id"], "display_name": utilisateur["display_name"]}
+
+
+def resa(
+    id: int, titre: str, proprietaire: dict, emprunteur: dict,
+    statut: str = "active", avis_laisse: bool = False,
+) -> dict[str, Any]:
+    """Une réservation telle que GET /reservations la renvoie."""
+    return {
+        "id": id,
+        "item_id": id * 10,
+        "item": {"id": id * 10, "titre": titre, "owner": _public(proprietaire)},
+        "borrower_id": emprunteur["id"],
+        "borrower": _public(emprunteur),
+        "date_debut": "2026-09-01",
+        "date_fin": "2026-09-05",
+        "statut": statut,
+        "avis_laisse": avis_laisse,
+    }
+
+
+class FausseApi:
+    def __init__(self) -> None:
+        self.reservations: list[dict[str, Any]] = []
+        self.appels: list[tuple] = []
+        self.erreur_statut: ApiError | None = None  # levée par update_reservation si définie
+
+    def _moi(self, token: str | None) -> dict[str, Any]:
+        if token not in UTILISATEURS:
+            raise ApiError(401, "Identifiants invalides")
+        return UTILISATEURS[token]
+
+    def me(self, token: str | None) -> dict[str, Any]:
+        return self._moi(token)
+
+    def login(self, email: str, password: str) -> dict[str, Any]:
+        return {"access_token": "jeton-2", "token_type": "bearer", "expires_in": 3600}
+
+    def list_mes_reservations(self, token: str | None, statut: str | None = None) -> list[dict]:
+        self._moi(token)
+        self.appels.append(("list_mes_reservations", statut))
+        if statut is not None and statut not in STATUTS:
+            raise ApiError(422, [{"loc": ["query", "statut"], "msg": "Input should be 'active', ..."}])
+        return [r for r in self.reservations if statut is None or r["statut"] == statut]
+
+    def update_reservation(self, token: str | None, reservation_id: int, statut: str) -> dict:
+        self._moi(token)
+        self.appels.append(("update_reservation", reservation_id, statut))
+        if self.erreur_statut is not None:
+            raise self.erreur_statut
+        return {}
+
+
+@pytest.fixture
+def api(monkeypatch: pytest.MonkeyPatch) -> FausseApi:
+    fausse = FausseApi()
+    for nom in ("me", "login", "list_mes_reservations", "update_reservation"):
+        monkeypatch.setattr(api_client, nom, getattr(fausse, nom))
+    return fausse
+
+
+def _client(utilisateur: dict | None) -> Iterator[TestClient]:
+    cookies = {"access_token": f"jeton-{utilisateur['id']}"} if utilisateur else None
+    with TestClient(app, follow_redirects=False, cookies=cookies) as client:
+        yield client
+
+
+@pytest.fixture
+def visiteur(api: FausseApi) -> Iterator[TestClient]:
+    yield from _client(None)
+
+
+@pytest.fixture
+def navigateur_alice(api: FausseApi) -> Iterator[TestClient]:
+    yield from _client(ALICE)
+
+
+@pytest.fixture
+def navigateur_bob(api: FausseApi) -> Iterator[TestClient]:
+    yield from _client(BOB)
+
+
+def section(html: str, nom: str) -> str:
+    """Contenu d'une <section id="..."> de la page, vide si elle n'existe pas."""
+    trouve = re.search(rf'<section id="{nom}">(.*?)</section>', html, re.DOTALL)
+    return trouve.group(1) if trouve else ""
