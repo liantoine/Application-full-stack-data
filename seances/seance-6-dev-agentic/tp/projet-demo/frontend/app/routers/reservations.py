@@ -105,8 +105,13 @@ def laisser_avis(
     note: Annotated[str, Form()],
     commentaire: Annotated[str, Form()] = "",
 ) -> Response:
-    # Note transmise telle quelle si ce n'est pas un entier : le backend renvoie le 422
-    note_envoyee: int | str = int(note) if note.strip().lstrip("-").isdigit() else note
+    # Note transmise telle quelle si ce n'est pas un entier : le backend renvoie le 422.
+    # try plutôt que isdigit() : "²".isdigit() est vrai mais int("²") échoue (erreur 500)
+    note_envoyee: int | str
+    try:
+        note_envoyee = int(note)
+    except ValueError:
+        note_envoyee = note
     try:
         api_client.create_avis(token, reservation_id, note_envoyee, commentaire.strip() or None)
     except ApiError as exc:

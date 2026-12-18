@@ -95,6 +95,24 @@ class FausseApi:
             raise ApiError(422, [{"loc": ["query", "statut"], "msg": "Input should be 'active', ..."}])
         return [r for r in self.reservations if statut is None or r["statut"] == statut]
 
+    def get_item(self, item_id: int) -> dict:
+        return objet(item_id, "Vélo de ville")
+
+    def get_reputation(self, item_id: int) -> dict:
+        return {"nombre_avis": 0, "note_moyenne": None, "avis": []}
+
+    def list_reservations(self, token: str | None, item_id: int) -> list[dict]:
+        return [r for r in self.reservations if r["item_id"] == item_id]
+
+    def create_avis(
+        self, token: str | None, reservation_id: int, note: object, commentaire: str | None
+    ) -> dict:
+        self._moi(token)
+        self.appels.append(("create_avis", reservation_id, note, commentaire))
+        if not isinstance(note, int) or not 1 <= note <= 5:
+            raise ApiError(422, [{"loc": ["body", "note"], "msg": "Input should be a valid integer"}])
+        return {}
+
     def update_reservation(self, token: str | None, reservation_id: int, statut: str) -> dict:
         self._moi(token)
         self.appels.append(("update_reservation", reservation_id, statut))
@@ -106,7 +124,11 @@ class FausseApi:
 @pytest.fixture
 def api(monkeypatch: pytest.MonkeyPatch) -> FausseApi:
     fausse = FausseApi()
-    for nom in ("me", "login", "list_items", "list_mes_reservations", "update_reservation"):
+    noms = (
+        "me", "login", "list_items", "list_mes_reservations", "update_reservation",
+        "get_item", "get_reputation", "list_reservations", "create_avis",
+    )
+    for nom in noms:
         monkeypatch.setattr(api_client, nom, getattr(fausse, nom))
     return fausse
 
