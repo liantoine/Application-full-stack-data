@@ -46,8 +46,17 @@ def resa(
     }
 
 
+def objet(id: int, titre: str, disponible: bool = True) -> dict[str, Any]:
+    """Un objet tel que GET /items le renvoie."""
+    return {
+        "id": id, "titre": titre, "description": None, "tarif_jour": "5.00",
+        "disponible": disponible, "owner": _public(ALICE),
+    }
+
+
 class FausseApi:
     def __init__(self) -> None:
+        self.objets: list[dict[str, Any]] = []
         self.reservations: list[dict[str, Any]] = []
         self.appels: list[tuple] = []
         self.erreur_statut: ApiError | None = None  # levée par update_reservation si définie
@@ -62,6 +71,18 @@ class FausseApi:
 
     def login(self, email: str, password: str) -> dict[str, Any]:
         return {"access_token": "jeton-2", "token_type": "bearer", "expires_in": 3600}
+
+    def list_items(
+        self, skip: int = 0, limit: int = 20, q: str | None = None, disponible: bool | None = None
+    ) -> list[dict]:
+        # Même comportement que l'API : titre qui contient q (sans la casse), filtre, skip/limit
+        self.appels.append(("list_items", skip, limit, q, disponible))
+        trouves = [
+            o for o in self.objets
+            if (q is None or q.lower() in o["titre"].lower())
+            and (disponible is None or o["disponible"] == disponible)
+        ]
+        return trouves[skip:skip + limit]
 
     def list_mes_reservations(self, token: str | None, statut: str | None = None) -> list[dict]:
         self._moi(token)
@@ -81,7 +102,7 @@ class FausseApi:
 @pytest.fixture
 def api(monkeypatch: pytest.MonkeyPatch) -> FausseApi:
     fausse = FausseApi()
-    for nom in ("me", "login", "list_mes_reservations", "update_reservation"):
+    for nom in ("me", "login", "list_items", "list_mes_reservations", "update_reservation"):
         monkeypatch.setattr(api_client, nom, getattr(fausse, nom))
     return fausse
 
