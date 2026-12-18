@@ -1,6 +1,6 @@
 from typing import Any
 
-from app.core.exceptions import AccesRefuse, RessourceIntrouvable
+from app.core.exceptions import AccesRefuse, ConflitMetier, RessourceIntrouvable
 from app.models.item import Item
 from app.repositories.item import ItemRepository
 
@@ -34,4 +34,11 @@ class ItemService:
         return self.items.add(item)
 
     def supprimer(self, item_id: int, *, current_user_id: int) -> None:
-        self.items.delete(self._obtenir_en_tant_que_proprietaire(item_id, current_user_id))
+        # Propriété vérifiée d'abord : un tiers reçoit 403 sans savoir s'il y a des réservations
+        item = self._obtenir_en_tant_que_proprietaire(item_id, current_user_id)
+        # Sinon la cascade effacerait la réservation de l'emprunteur sans le prévenir
+        if self.items.a_une_reservation_active(item_id):
+            raise ConflitMetier(
+                "Cette annonce a des réservations actives : annulez-les ou clôturez-les avant de la supprimer"
+            )
+        self.items.delete(item)

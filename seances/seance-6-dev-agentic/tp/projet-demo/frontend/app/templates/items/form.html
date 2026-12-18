@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 
-{% block title %}Proposer un objet - GearShare{% endblock %}
+{% block title %}{{ titre_page or "Proposer un objet" }} - GearShare{% endblock %}
 
 {% block content %}
-<h1>Proposer un objet</h1>
+<h1>{{ titre_page or "Proposer un objet" }}</h1>
 
 {% if erreurs %}
   <ul class="alerte alerte-erreur">
@@ -11,7 +11,7 @@
   </ul>
 {% endif %}
 
-<form method="post" action="/items">
+<form method="post" action="{{ action or '/items' }}">
   <label for="titre">Titre</label>
   <input type="text" id="titre" name="titre" value="{{ saisie.titre or '' }}" required minlength="3">
 
@@ -24,8 +24,8 @@
 
   <label><input type="checkbox" name="disponible" {% if saisie.disponible %}checked{% endif %}> Disponible</label>
 
-  <button type="submit">Créer</button>
+  <button type="submit">{{ bouton or "Créer" }}</button>
 </form>
 
-<p><a href="/items">Retour à la liste</a></p>
+<p><a href="{{ retour or '/items' }}">{{ "Retour à l'annonce" if retour else "Retour à la liste" }}</a></p>
 {% endblock %}

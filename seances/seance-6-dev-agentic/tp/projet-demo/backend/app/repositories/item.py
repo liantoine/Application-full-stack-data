@@ -1,7 +1,8 @@
-from sqlalchemy import select
+from sqlalchemy import exists, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.models.item import Item
+from app.models.reservation import Reservation
 
 
 class ItemRepository:
@@ -24,6 +25,12 @@ class ItemRepository:
             stmt = stmt.where(Item.disponible == disponible)
         stmt = stmt.order_by(Item.id).offset(skip).limit(limit)
         return list(self.db.scalars(stmt))
+
+    def a_une_reservation_active(self, item_id: int) -> bool:
+        stmt = select(
+            exists().where(Reservation.item_id == item_id, Reservation.statut == "active")
+        )
+        return bool(self.db.scalar(stmt))
 
     def add(self, item: Item) -> Item:
         self.db.add(item)

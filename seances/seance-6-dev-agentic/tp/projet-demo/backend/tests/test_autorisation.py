@@ -27,7 +27,8 @@ MATRICE = [
     ("PATCH", "/items/{item}", {"titre": "Vélo pliant"}, "client_alice", 200),
     ("PATCH", "/items/{item}", {"titre": "Vélo pliant"}, "client_bob", 403),
     ("DELETE", "/items/{item}", None, "client", 401),
-    ("DELETE", "/items/{item}", None, "client_alice", 204),
+    # reservation_bob est active : Alice passe l'autorisation puis bute sur la règle
+    ("DELETE", "/items/{item}", None, "client_alice", 409),
     ("DELETE", "/items/{item}", None, "client_bob", 403),
     ("POST", "/reservations", NOUVELLE_RESA, "client", 401),
     ("POST", "/reservations", NOUVELLE_RESA, "client_bob", 201),

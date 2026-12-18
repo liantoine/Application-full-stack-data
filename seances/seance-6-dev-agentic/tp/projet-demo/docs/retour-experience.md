@@ -1,6 +1,7 @@
 # Retour d'expérience sur l'agent
 
-Bilan des trois features ajoutées à GearShare (avis, liste, mes réservations). Les prompts sont
+Bilan des quatre features ajoutées à GearShare (avis, liste, mes réservations, modifier et
+supprimer son annonce). Les prompts sont
 dans [traces-prompts.md](traces-prompts.md), le détail de chaque revue dans
 `docs/features/<nom>/review.md`.
 
@@ -25,6 +26,8 @@ Les erreurs ci-dessous ont été trouvées par les tests, la recette ou la revue
 | Mes réservations | Test fragile : il comparait l'id de Bob aux entiers de la réponse, alors que deux séquences différentes peuvent donner le même id. | En relisant le test pendant l'étape 1. | Égalité sur la réponse complète. |
 | Mes réservations | `?statut=conflit` dans l'adresse après un refus, alors que `statut` est le nom du filtre de la nouvelle page : l'API aurait répondu 422. | À l'étape 4, en branchant la page. | Renommé `erreur=conflit`. |
 | Mes réservations | Plan pas à jour (fichiers touchés non prévus, méthode renommée). | Revue. | Plan corrigé. |
+| Gérer son annonce | Une saisie invalide d'un tiers réaffichait le formulaire de modification au lieu de « pas le droit » : l'API répond 422 avant 403. Le faux client des tests faisait la même hypothèse que le code. | Revue à contexte vierge, avec curl. | Annonce revérifiée avant de réafficher, faux client aligné sur l'API, deux tests. |
+| Gérer son annonce | La suppression d'une annonce effaçait en cascade la réservation en cours d'un emprunteur (comportement de l'API depuis la séance 4). | En écrivant la fiche. | Suppression refusée tant qu'une réservation est active. |
 
 À part : une fuite plus ancienne, que personne n'avait vue. Depuis la séance 5, n'importe quel
 utilisateur connecté pouvait lister toutes les réservations et ouvrir le détail de n'importe
@@ -65,3 +68,5 @@ autrement pour trancher.
   compatible avec ce qui est évalué. L'agent ne m'a pas contredit.
 - Faire la revue à contexte vierge dès la première feature.
 - Tester les lectures autant que les écritures dans la matrice d'autorisation.
+- Écrire le faux client des tests à partir de la vraie API (ordre des refus compris), pas à
+  partir du code qu'il sert à tester.

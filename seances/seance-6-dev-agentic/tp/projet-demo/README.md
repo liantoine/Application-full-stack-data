@@ -34,6 +34,7 @@ même volume. Pour lancer celui-ci à côté d'un autre, utiliser `docker compos
 | Avis sur les prêts terminés (clôture, avis, réputation) | [fiche](docs/features/avis/fiche.md) | [plan](docs/features/avis/plan.md) | [revue](docs/features/avis/review.md) | #1, correctifs #4 |
 | Recherche, filtre et pagination de la liste | [fiche](docs/features/liste/fiche.md) | [plan](docs/features/liste/plan.md) | [revue](docs/features/liste/review.md) | #3 (V2) |
 | Mes réservations (et fermeture d'une fuite de données) | [fiche](docs/features/mes-reservations/fiche.md) | [plan](docs/features/mes-reservations/plan.md) | [revue](docs/features/mes-reservations/review.md) | #2 |
+| Modifier et supprimer son annonce | [fiche](docs/features/gerer-annonce/fiche.md) | [plan](docs/features/gerer-annonce/plan.md) | [revue](docs/features/gerer-annonce/review.md) | #8 |
 
 La V1 de la liste a été codée directement sur `main`, sans fiche ni plan ; ils ont été écrits
 après coup et la V2 est repassée par le flow complet (voir la fiche).

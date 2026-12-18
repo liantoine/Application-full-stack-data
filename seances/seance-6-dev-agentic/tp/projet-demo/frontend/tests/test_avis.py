@@ -2,7 +2,7 @@
 
 from fastapi.testclient import TestClient
 
-from tests.conftest import FausseApi
+from tests.conftest import FausseApi, objet
 
 
 def _envoyer(navigateur: TestClient, note: str):
@@ -19,6 +19,7 @@ def test_note_entiere_envoyee_comme_entier(api: FausseApi, navigateur_bob: TestC
 
 
 def test_note_pas_un_entier_reaffiche_le_formulaire(api: FausseApi, navigateur_bob: TestClient) -> None:
+    api.objets = [objet(10, "Vélo de ville")]  # le formulaire réaffiché a besoin de l'annonce
     # Relecture de la PR #1 : "²" passait isdigit() puis faisait planter int() (erreur 500)
     for note in ("²", "3.5", "abc", "--3"):
         response = _envoyer(navigateur_bob, note)

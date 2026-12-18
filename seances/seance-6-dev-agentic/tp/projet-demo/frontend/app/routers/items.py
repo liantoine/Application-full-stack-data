@@ -112,6 +112,96 @@ def create_item(
     return RedirectResponse(f"/items/{item['id']}", status_code=303)
 
 
+def _annonce_du_proprietaire(item_id: int, token: str | None) -> dict[str, Any]:
+    """L'annonce, si l'utilisateur connecté en est le propriétaire.
+
+    Sans jeton, me() lève un 401 (renvoi vers la connexion) ; sinon 404 ou 403 via le
+    gestionnaire global. Ne sert qu'à l'affichage : le backend revérifie à l'envoi.
+    """
+    moi = api_client.me(token)
+    item = api_client.get_item(item_id)
+    if item["owner_id"] != moi["id"]:
+        raise ApiError(403, "Vous n'êtes pas le propriétaire de ce matériel")
+    return item
+
+
+def _formulaire_modification(
+    request: Request, item_id: int, saisie: dict[str, Any], erreurs: list[str] | None = None,
+    status_code: int = 200,
+) -> HTMLResponse:
+    return templates.TemplateResponse(
+        request,
+        "items/form.html",
+        {
+            "titre_page": "Modifier l'annonce",
+            "action": f"/items/{item_id}/modifier",
+            "bouton": "Enregistrer",
+            "retour": f"/items/{item_id}",
+            "saisie": saisie,
+            "erreurs": erreurs,
+        },
+        status_code=status_code,
+    )
+
+
+@router.get("/items/{item_id}/modifier", response_class=HTMLResponse)
+def edit_item_page(request: Request, item_id: int, token: Token) -> HTMLResponse:
+    return _formulaire_modification(request, item_id, _annonce_du_proprietaire(item_id, token))
+
+
+@router.post("/items/{item_id}/modifier")
+def update_item(
+    request: Request,
+    item_id: int,
+    token: Token,
+    titre: Annotated[str, Form()],
+    tarif_jour: Annotated[str, Form()],
+    description: Annotated[str, Form()] = "",
+    disponible: Annotated[bool, Form()] = False,  # case décochée : rien n'est envoyé -> False
+) -> Response:
+    # Tous les champs sont envoyés : description vide = effacée, case décochée = indisponible.
+    # Tarif transmis comme texte : l'API le valide (vide ou 0 -> 422 réaffiché)
+    data = {
+        "titre": titre,
+        "description": description.strip() or None,
+        "tarif_jour": tarif_jour,
+        "disponible": disponible,
+    }
+    try:
+        api_client.update_item(token, item_id, data)
+    except ApiError as exc:
+        if exc.status_code != 422:
+            raise
+        # L'API valide le corps avant de vérifier l'annonce : un tiers ou une annonce absente
+        # recevraient le formulaire. On revérifie, 403 et 404 vont au gestionnaire global.
+        _annonce_du_proprietaire(item_id, token)
+        saisie = {**data, "description": description}
+        return _formulaire_modification(request, item_id, saisie, exc.messages(), status_code=422)
+    return RedirectResponse(f"/items/{item_id}?modification=ok", status_code=303)
+
+
+@router.get("/items/{item_id}/supprimer", response_class=HTMLResponse)
+def delete_item_page(request: Request, item_id: int, token: Token) -> HTMLResponse:
+    item = _annonce_du_proprietaire(item_id, token)
+    return templates.TemplateResponse(request, "items/supprimer.html", {"item": item})
+
+
+@router.post("/items/{item_id}/supprimer")
+def delete_item(request: Request, item_id: int, token: Token) -> Response:
+    try:
+        api_client.delete_item(token, item_id)
+    except ApiError as exc:
+        if exc.status_code != 409:  # 409 : réservation active ; 403 et 404 vont au gestionnaire global
+            raise
+        return templates.TemplateResponse(
+            request,
+            "items/supprimer.html",
+            {"item": api_client.get_item(item_id), "erreur": exc.detail},
+            status_code=409,
+        )
+    return RedirectResponse("/items?suppression=ok", status_code=303)
+
+
 def contexte_annonce(item_id: int, token: str | None) -> dict[str, Any]:
     """Données de la page annonce, partagées avec les formulaires qui la réaffichent en erreur."""
     contexte: dict[str, Any] = {

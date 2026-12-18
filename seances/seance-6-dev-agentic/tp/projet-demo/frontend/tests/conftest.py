@@ -47,10 +47,10 @@ def resa(
 
 
 def objet(id: int, titre: str, disponible: bool = True) -> dict[str, Any]:
-    """Un objet tel que GET /items le renvoie."""
+    """Un objet d'Alice tel que GET /items le renvoie."""
     return {
-        "id": id, "titre": titre, "description": None, "tarif_jour": "5.00",
-        "disponible": disponible, "owner": _public(ALICE),
+        "id": id, "owner_id": ALICE["id"], "titre": titre, "description": None,
+        "tarif_jour": "5.00", "disponible": disponible, "owner": _public(ALICE),
     }
 
 
@@ -60,6 +60,7 @@ class FausseApi:
         self.reservations: list[dict[str, Any]] = []
         self.appels: list[tuple] = []
         self.erreur_statut: ApiError | None = None  # levée par update_reservation si définie
+        self.objets_reserves: set[int] = set()  # objets avec une réservation active
 
     def _moi(self, token: str | None) -> dict[str, Any]:
         if token not in UTILISATEURS:
@@ -95,8 +96,49 @@ class FausseApi:
             raise ApiError(422, [{"loc": ["query", "statut"], "msg": "Input should be 'active', ..."}])
         return [r for r in self.reservations if statut is None or r["statut"] == statut]
 
+    def _objet(self, item_id: int) -> dict[str, Any]:
+        for o in self.objets:
+            if o["id"] == item_id:
+                return o
+        raise ApiError(404, f"Item {item_id} introuvable")
+
+    def _objet_a_moi(self, token: str | None, item_id: int) -> dict[str, Any]:
+        moi = self._moi(token)
+        o = self._objet(item_id)
+        if o["owner_id"] != moi["id"]:
+            raise ApiError(403, "Vous n'êtes pas le propriétaire de ce matériel")
+        return o
+
     def get_item(self, item_id: int) -> dict:
-        return objet(item_id, "Vélo de ville")
+        return self._objet(item_id)
+
+    def update_item(self, token: str | None, item_id: int, data: dict[str, Any]) -> dict:
+        # Même ordre que l'API : 401, puis 422 (corps validé avant le service), puis 404 / 403
+        self._moi(token)
+        self.appels.append(("update_item", item_id, data))
+        erreurs = []
+        if len(data["titre"]) < 3:
+            erreurs.append({"loc": ["body", "titre"], "msg": "String should have at least 3 characters"})
+        try:
+            tarif_valide = float(data["tarif_jour"]) > 0
+        except ValueError:
+            tarif_valide = False
+        if not tarif_valide:
+            erreurs.append({"loc": ["body", "tarif_jour"], "msg": "Input should be greater than 0"})
+        if erreurs:
+            raise ApiError(422, erreurs)
+        o = self._objet_a_moi(token, item_id)
+        o.update(data)
+        return o
+
+    def delete_item(self, token: str | None, item_id: int) -> None:
+        self._objet_a_moi(token, item_id)
+        self.appels.append(("delete_item", item_id))
+        if item_id in self.objets_reserves:
+            raise ApiError(
+                409, "Cette annonce a des réservations actives : annulez-les ou clôturez-les avant de la supprimer"
+            )
+        self.objets = [o for o in self.objets if o["id"] != item_id]
 
     def get_reputation(self, item_id: int) -> dict:
         return {"nombre_avis": 0, "note_moyenne": None, "avis": []}
@@ -126,7 +168,7 @@ def api(monkeypatch: pytest.MonkeyPatch) -> FausseApi:
     fausse = FausseApi()
     noms = (
         "me", "login", "list_items", "list_mes_reservations", "update_reservation",
-        "get_item", "get_reputation", "list_reservations", "create_avis",
+        "get_item", "get_reputation", "list_reservations", "create_avis", "update_item", "delete_item",
     )
     for nom in noms:
         monkeypatch.setattr(api_client, nom, getattr(fausse, nom))
