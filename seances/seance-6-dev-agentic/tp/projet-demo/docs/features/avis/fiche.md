@@ -194,3 +194,7 @@ prérequis (clôture) ajoute une petite étape mais réutilise le `PATCH` exista
   `display_name`, déjà public sur les annonces.
 - Que faire si un utilisateur est supprimé ? Aujourd'hui un emprunteur ne peut pas être
   supprimé (pas de `ON DELETE` sur `reservations.borrower_id`), la question ne se pose pas.
+- Ajoutées après la relecture du 2026-12-18 : faut-il interdire la clôture d'un prêt qui n'a
+  pas commencé (le prêteur peut aujourd'hui « terminer » au lieu d'annuler, et l'emprunteur
+  noter un prêt qui n'a pas eu lieu) ? Faut-il paginer les réservations de la page annonce
+  (20 au plus) ?

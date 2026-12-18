@@ -216,3 +216,13 @@ def test_moyenne_arrondie_a_deux_decimales(
         _pret_avec_avis(db, item_velo, emprunteur, mois, note, None)
 
     assert client.get(f"/items/{item_velo.id}/avis").json()["note_moyenne"] == 4.33
+
+
+def test_commentaire_fait_d_espaces_enregistre_comme_absent(
+    client_bob: TestClient, pret_termine: Reservation
+) -> None:
+    # Relecture de la PR #1 : l'API acceptait "   " et le stockait tel quel
+    response = client_bob.post(f"/reservations/{pret_termine.id}/avis", json={"note": 4, "commentaire": "   "})
+
+    assert response.status_code == 201
+    assert response.json()["commentaire"] is None
