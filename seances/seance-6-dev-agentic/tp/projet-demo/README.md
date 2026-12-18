@@ -1,0 +1,52 @@
+# GearShare
+
+Prêt de matériel entre étudiants. C'est le projet évalué du module : le socle construit
+pendant les séances 1 à 6, plus les features ajoutées avec le flow de la séance 6 (fiche, plan,
+branche, PR, revue, merge).
+
+## Démarrer
+
+```bash
+cp .env.example .env
+docker compose up --build
+```
+
+- Site : http://localhost:8080 (créer un compte avec « S'inscrire »)
+- API : http://localhost:8000/docs
+
+Le service `migrate` applique les migrations Alembic avant le démarrage du backend. Sur une base
+neuve, la base de test `gearshare_test` est créée en même temps (`db/init/`).
+
+Tests :
+
+```bash
+docker compose run --rm backend pytest
+docker compose run --rm --no-deps frontend pytest
+```
+
+Les projets des séances 5 et 6 s'appellent tous les deux `projet-demo` : Compose leur donne le
+même volume. Pour lancer celui-ci à côté d'un autre, utiliser `docker compose -p gearshare up`.
+
+## Features ajoutées
+
+| Feature | Fiche | Plan | Revue | PR |
+|---|---|---|---|---|
+| Avis sur les prêts terminés (clôture, avis, réputation) | [fiche](docs/features/avis/fiche.md) | [plan](docs/features/avis/plan.md) | [revue](docs/features/avis/review.md) | #1, correctifs #4 |
+| Recherche, filtre et pagination de la liste | [fiche](docs/features/liste/fiche.md) | [plan](docs/features/liste/plan.md) | [revue](docs/features/liste/review.md) | #3 (V2) |
+| Mes réservations (et fermeture d'une fuite de données) | [fiche](docs/features/mes-reservations/fiche.md) | [plan](docs/features/mes-reservations/plan.md) | [revue](docs/features/mes-reservations/review.md) | #2 |
+
+La V1 de la liste a été codée directement sur `main`, sans fiche ni plan ; ils ont été écrits
+après coup et la V2 est repassée par le flow complet (voir la fiche).
+
+## Démarche
+
+- [AGENTS.md](AGENTS.md) : instructions du projet pour l'agent (stack, commandes, conventions,
+  interdits).
+- `.claude/skills/fiche-feature/` : skill de rédaction des fiches ; `.claude/agents/` : agents
+  `planificateur` et `relecteur`.
+- [docs/traces-prompts.md](docs/traces-prompts.md) : les prompts utilisés pour chaque feature,
+  avec les itérations.
+- [docs/retour-experience.md](docs/retour-experience.md) : où l'agent s'est trompé, comment je
+  l'ai vu, ce qui a été corrigé.
+- Choix techniques des séances précédentes : `docs/choix-migrations.md`,
+  `docs/review-couches.md`, `docs/review-migrations.md`, `docs/cas-tests-chevauchement.md`.
