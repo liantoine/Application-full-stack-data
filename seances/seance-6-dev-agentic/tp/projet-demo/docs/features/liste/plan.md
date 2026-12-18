@@ -205,6 +205,17 @@ une erreur 422 en JSON, et une recherche « _ » renvoie tous les objets.
   `frontend/tests/test_liste.py`
 - **Critères couverts** : AC-04.3, AC-04.4, AC-04.5.
 
+#### Étape 5 — Numéro de page très grand (ajoutée pendant la recette)
+
+- **Constat** : `/items?page=99999999999999999999999` renvoyait une erreur 500. Le `skip`
+  calculé dépasse la capacité d'un BIGINT et PostgreSQL refuse la requête (`bigint out of
+  range`). Le défaut existait déjà dans l'API (`/items?skip=...` directement), la V2 l'a
+  seulement rendu visible en acceptant n'importe quel nombre dans `page`.
+- **Fichiers touchés** : `backend/app/routers/items.py` (`skip` borné à `SKIP_MAX = 1 000 000`),
+  `frontend/app/routers/items.py` (`page` borné à `PAGE_MAX = 10 000`), les deux `test_liste.py`.
+- **Tests** : backend `test_skip_trop_grand_refuse`, frontend
+  `test_page_tres_grande_affichee_vide` (« Cette page est vide », comme AC-03.5).
+
 ### 7.3. Traçabilité de la V2
 
 | Critère | Test(s) | Étape |

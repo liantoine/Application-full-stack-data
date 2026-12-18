@@ -186,3 +186,13 @@ def test_ac_04_5_filtre_valeur_inattendue(api: FausseApi, visiteur: TestClient) 
     assert response.status_code == 200
     assert _titres(response.text) == ["Tente", "Hamac"]
     assert not re.search(r'name="disponible" value="true"\s+checked', response.text)
+
+
+def test_page_tres_grande_affichee_vide(api: FausseApi, visiteur: TestClient) -> None:
+    api.objets = _objets(5)
+
+    response = visiteur.get("/items", params={"page": "99999999999999999999999"})
+
+    assert response.status_code == 200
+    assert "Cette page est vide." in response.text
+    assert api.appels[-1][1] <= 1_000_000  # skip envoyé à l'API, sous sa borne

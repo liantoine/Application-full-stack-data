@@ -99,3 +99,10 @@ def test_ac_04_3_recherche_trop_longue_refusee(client: TestClient, objets: Creer
 
     assert response.status_code == 422
     assert response.json()["detail"][0]["loc"] == ["query", "q"]
+
+
+def test_skip_trop_grand_refuse(client: TestClient) -> None:
+    # Trouvé pendant la recette : un skip au-delà d'un BIGINT donnait une erreur 500
+    assert client.get("/items", params={"skip": 1_000_000}).status_code == 200
+    assert client.get("/items", params={"skip": 1_000_001}).status_code == 422
+    assert client.get("/items", params={"skip": 10**20}).status_code == 422

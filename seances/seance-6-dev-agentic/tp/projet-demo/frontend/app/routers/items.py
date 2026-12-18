@@ -11,6 +11,7 @@ from app.templating import templates
 router = APIRouter()
 
 PAR_PAGE = 10
+PAGE_MAX = 10_000  # reste sous la borne de skip de l'API (1 000 000)
 
 
 @router.get("/items", response_class=HTMLResponse)
@@ -25,7 +26,7 @@ def list_items_page(
     q = q.strip()
     disponible = disponible_brut == "true"  # la valeur envoyée par la case
     try:
-        page = max(int(page_brute), 1)
+        page = min(max(int(page_brute), 1), PAGE_MAX)
     except ValueError:
         page = 1
     # Case non cochée : on ne filtre pas (et pas "seulement les indisponibles").
