@@ -11,6 +11,8 @@
   lequel un tiers apprendrait qui emprunte quoi, vérifier que la page d'une annonce garde ses
   boutons, ne signaler que des défauts vérifiés dans le code.
 - Résultat des tests au moment de la revue : 140 backend, 17 frontend, tous verts.
+- Relecture humaine : je suis seul dans le groupe, la relecture par un autre membre n'a donc
+  pas été possible. J'ai relu moi-même le diff et le rapport du relecteur dans la PR.
 
 ## 2. Défauts relevés et suite donnée
 

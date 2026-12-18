@@ -40,6 +40,8 @@ après coup et la V2 est repassée par le flow complet (voir la fiche).
 
 ## Démarche
 
+- Revues : seul dans le groupe, chaque PR a été relue par l'agent `relecteur` dans une
+  session neuve (contexte vierge), puis par moi. Détail dans chaque `review.md`.
 - [AGENTS.md](AGENTS.md) : instructions du projet pour l'agent (stack, commandes, conventions,
   interdits).
 - `.claude/skills/fiche-feature/` : skill de rédaction des fiches ; `.claude/agents/` : agents
