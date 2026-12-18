@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}Supprimer {{ item.titre }} - GearShare{% endblock %}
+
+{% block content %}
+<h1>Supprimer l'annonce</h1>
+
+{% if erreur %}
+  <p class="alerte alerte-erreur">{{ erreur }}</p>
+{% endif %}
+
+<p>Supprimer « {{ item.titre }} » ? Ses réservations passées et ses avis seront supprimés aussi.</p>
+
+{# POST : une suppression ne doit pas pouvoir partir d'un simple lien #}
+<form method="post" action="/items/{{ item.id }}/supprimer">
+  <button type="submit">Confirmer la suppression</button>
+</form>
+
+<p><a href="/items/{{ item.id }}">Annuler, revenir à l'annonce</a></p>
+{% endblock %}

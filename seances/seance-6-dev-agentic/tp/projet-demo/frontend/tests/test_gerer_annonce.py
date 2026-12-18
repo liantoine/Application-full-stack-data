@@ -112,3 +112,63 @@ def test_ac_01_8_annonce_inexistante(api: FausseApi, navigateur_alice: TestClien
 
     assert response.status_code == 404
     assert "Cette page n'existe pas ou plus." in html.unescape(response.text)
+
+
+# --- US-02 : supprimer son annonce ---
+
+
+def test_ac_02_1_page_de_confirmation(api: FausseApi, navigateur_alice: TestClient) -> None:
+    _velo(api)
+
+    response = navigateur_alice.get("/items/10/supprimer")
+
+    assert response.status_code == 200
+    assert "Supprimer « Vélo de ville » ?" in response.text
+    assert 'method="post" action="/items/10/supprimer"' in response.text
+    assert 'href="/items/10">Annuler, revenir à l' in response.text
+    assert api.objets  # afficher la page ne supprime rien
+
+
+def test_ac_02_2_suppression_confirmee(api: FausseApi, navigateur_alice: TestClient) -> None:
+    _velo(api)
+
+    response = navigateur_alice.post("/items/10/supprimer")
+
+    assert response.status_code == 303
+    assert response.headers["location"] == "/items?suppression=ok"
+    liste = navigateur_alice.get(response.headers["location"]).text
+    assert "Annonce supprimée." in liste and "Vélo de ville" not in liste
+    assert navigateur_alice.get("/items/10").status_code == 404
+
+
+def test_ac_02_3_reservation_active_refusee(api: FausseApi, navigateur_alice: TestClient) -> None:
+    _velo(api)
+    api.objets_reserves = {10}
+
+    response = navigateur_alice.post("/items/10/supprimer")
+
+    assert response.status_code == 409
+    assert "réservations actives : annulez-les ou clôturez-les" in response.text
+    assert "Supprimer « Vélo de ville » ?" in response.text
+    assert api.objets
+
+
+def test_ac_02_5_un_tiers_ne_peut_pas_supprimer(api: FausseApi, navigateur_bob: TestClient) -> None:
+    _velo(api)
+
+    page = navigateur_bob.get("/items/10/supprimer")
+    envoi = navigateur_bob.post("/items/10/supprimer")
+
+    assert page.status_code == 403 and envoi.status_code == 403
+    assert "pas le droit" in envoi.text
+    assert api.objets
+
+
+def test_ac_02_6_seconde_suppression(api: FausseApi, navigateur_alice: TestClient) -> None:
+    _velo(api)
+    navigateur_alice.post("/items/10/supprimer")
+
+    response = navigateur_alice.post("/items/10/supprimer")
+
+    assert response.status_code == 404
+    assert "Cette page n'existe pas ou plus." in html.unescape(response.text)

@@ -177,6 +177,28 @@ def update_item(
     return RedirectResponse(f"/items/{item_id}?modification=ok", status_code=303)
 
 
+@router.get("/items/{item_id}/supprimer", response_class=HTMLResponse)
+def delete_item_page(request: Request, item_id: int, token: Token) -> HTMLResponse:
+    item = _annonce_du_proprietaire(item_id, token)
+    return templates.TemplateResponse(request, "items/supprimer.html", {"item": item})
+
+
+@router.post("/items/{item_id}/supprimer")
+def delete_item(request: Request, item_id: int, token: Token) -> Response:
+    try:
+        api_client.delete_item(token, item_id)
+    except ApiError as exc:
+        if exc.status_code != 409:  # 409 : réservation active ; 403 et 404 vont au gestionnaire global
+            raise
+        return templates.TemplateResponse(
+            request,
+            "items/supprimer.html",
+            {"item": api_client.get_item(item_id), "erreur": exc.detail},
+            status_code=409,
+        )
+    return RedirectResponse("/items?suppression=ok", status_code=303)
+
+
 def contexte_annonce(item_id: int, token: str | None) -> dict[str, Any]:
     """Données de la page annonce, partagées avec les formulaires qui la réaffichent en erreur."""
     contexte: dict[str, Any] = {

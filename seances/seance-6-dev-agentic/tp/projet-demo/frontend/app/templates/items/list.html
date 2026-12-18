@@ -5,6 +5,10 @@
 {% block content %}
 <h1>Objets disponibles</h1>
 
+{% if request.query_params.get("suppression") == "ok" %}
+  <p class="alerte alerte-succes">Annonce supprimée.</p>
+{% endif %}
+
 <p><a href="/items/new">Proposer un objet</a></p>
 
 {# GET : la recherche reste dans l'URL (lien partageable, bouton retour) #}
