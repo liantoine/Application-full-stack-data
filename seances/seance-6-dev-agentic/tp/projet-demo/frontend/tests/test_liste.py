@@ -196,3 +196,31 @@ def test_page_tres_grande_affichee_vide(api: FausseApi, visiteur: TestClient) ->
     assert response.status_code == 200
     assert "Cette page est vide." in response.text
     assert api.appels[-1][1] <= 1_000_000  # skip envoyé à l'API, sous sa borne
+
+
+def test_autre_refus_de_l_api_pas_presente_comme_recherche_trop_longue(
+    api: FausseApi, visiteur: TestClient, monkeypatch
+) -> None:
+    # Revue : seul un refus de q doit donner le message sur la recherche
+    from app.routers import items
+
+    monkeypatch.setattr(items, "PAGE_MAX", 10**9)
+
+    response = visiteur.get("/items", params={"page": 200_000})
+
+    assert response.status_code == 422
+    assert "La recherche ne doit pas dépasser" not in response.text
+    assert "Une erreur est survenue." in response.text
+
+
+def test_pas_de_lien_suivant_a_la_derniere_page_possible(
+    api: FausseApi, visiteur: TestClient, monkeypatch
+) -> None:
+    from app.routers import items
+
+    monkeypatch.setattr(items, "PAGE_MAX", 2)
+    api.objets = _objets(25)
+
+    response = visiteur.get("/items", params={"page": 2})
+
+    assert _lien(response.text, "Suivant") is None

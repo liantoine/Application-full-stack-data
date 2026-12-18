@@ -12,6 +12,7 @@ router = APIRouter()
 
 PAR_PAGE = 10
 PAGE_MAX = 10_000  # reste sous la borne de skip de l'API (1 000 000)
+RECHERCHE_MAX = 100  # même limite que l'API
 
 
 @router.get("/items", response_class=HTMLResponse)
@@ -39,13 +40,13 @@ def list_items_page(
             disponible=True if disponible else None,
         )
     except ApiError as exc:
-        if exc.status_code != 422:
+        # Seul un refus de la recherche a un message dédié ; le reste va au gestionnaire global
+        if exc.status_code != 422 or not _vise_la_recherche(exc):
             raise
-        # Seule la recherche peut être refusée par l'API (plus de 100 caractères)
         return templates.TemplateResponse(
             request,
             "erreur.html",
-            {"message": "La recherche ne doit pas dépasser 100 caractères."},
+            {"message": f"La recherche ne doit pas dépasser {RECHERCHE_MAX} caractères."},
             status_code=422,
         )
 
@@ -64,8 +65,15 @@ def list_items_page(
             "disponible": disponible,
             "page": page,
             "lien_precedent": lien_page(page - 1) if page > 1 else None,
-            "lien_suivant": lien_page(page + 1) if len(items) > PAR_PAGE else None,
+            "lien_suivant": lien_page(page + 1) if len(items) > PAR_PAGE and page < PAGE_MAX else None,
+            "recherche_max": RECHERCHE_MAX,
         },
+    )
+
+
+def _vise_la_recherche(exc: ApiError) -> bool:
+    return isinstance(exc.detail, list) and any(
+        erreur.get("loc") == ["query", "q"] for erreur in exc.detail
     )
 
 

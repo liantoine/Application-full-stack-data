@@ -95,6 +95,9 @@ Décisions techniques :
 
 ## 4. Traçabilité critères -> tests
 
+État de la V1. Depuis la V2, chaque critère a un test automatique : voir la section 7.3
+(les noms de tests proposés ci-dessous ont changé).
+
 Aucun test automatisé : le frontend n'en a pas, et les paramètres `q` et `disponible` de l'API
 ne sont pas testés non plus. Les critères sont vérifiés par la recette de la section 6.
 
@@ -215,6 +218,15 @@ une erreur 422 en JSON, et une recherche « _ » renvoie tous les objets.
   `frontend/app/routers/items.py` (`page` borné à `PAGE_MAX = 10 000`), les deux `test_liste.py`.
 - **Tests** : backend `test_skip_trop_grand_refuse`, frontend
   `test_page_tres_grande_affichee_vide` (« Cette page est vide », comme AC-03.5).
+
+#### Corrections après la revue
+
+- Le message « recherche trop longue » n'est affiché que si l'API refuse bien `q` ; un autre
+  refus passe par la page d'erreur générale (`_vise_la_recherche`).
+- Limite de 100 caractères dans une constante `RECHERCHE_MAX`, reprise par le template.
+- Pas de lien « Suivant » sur la page `PAGE_MAX` (il ramenait sur la même page).
+- Tests : `test_autre_refus_de_l_api_pas_presente_comme_recherche_trop_longue`,
+  `test_pas_de_lien_suivant_a_la_derniere_page_possible`.
 
 ### 7.3. Traçabilité de la V2
 

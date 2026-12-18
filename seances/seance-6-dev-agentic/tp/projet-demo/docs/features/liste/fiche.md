@@ -5,7 +5,7 @@
 **Date** : 2026-12-11 (V1 livrée le 2026-12-01), V2 ajoutée le 2026-12-18
 
 Les sections 1 à 7 ont été écrites après coup : la V1 a été codée directement sur `main`, sans
-fiche ni plan, ce qui ne respecte pas le flow de la séance 6. La V2 (US-04, sections 8 et 9)
+fiche ni plan, ce qui ne respecte pas le flow de la séance 6. La V2 (US-04 en section 4, décisions en sections 8 et 9)
 repart dans le flow normal : fiche, plan, branche, PR, revue. Elle ajoute aussi les tests qui
 manquaient à la V1.
 
@@ -173,11 +173,11 @@ AC-04.5  Given une adresse avec une valeur inattendue pour « Disponibles seulem
   et elle est échappée par Jinja2 à l'affichage (AC-01.4).
 - Caractères spéciaux : `%` et `_` ne sont pas échappés avant le `ILIKE`. Chercher « _ »
   renvoie donc tous les objets. Pas de fuite (les objets sont publics), mais le résultat est
-  surprenant.
+  surprenant. Corrigé en V2 (AC-04.1, AC-04.2).
 - Longueur : la recherche est limitée à 100 caractères dans le formulaire seulement, l'API
-  accepte n'importe quelle longueur.
+  accepte n'importe quelle longueur. Corrigé en V2 (AC-04.3).
 - Paramètres invalides : une adresse avec `page=abc` ou `disponible=abc` renvoie une erreur
-  422 en JSON brut au lieu d'une page du site.
+  422 en JSON brut au lieu d'une page du site. Corrigé en V2 (AC-04.4, AC-04.5).
 - Performance : un `ILIKE '%...%'` ne peut pas utiliser d'index classique, toute la table est
   parcourue. Sans importance au volume du projet ; sinon un index `pg_trgm`.
 - Pagination par décalage : si un objet est publié pendant qu'on passe d'une page à l'autre,
@@ -185,7 +185,8 @@ AC-04.5  Given une adresse avec une valeur inattendue pour « Disponibles seulem
 
 ### 6.3. Taille estimée
 
-S : frontend seulement, une page et le client API, sans migration ni nouvelle route.
+V1 : S, frontend seulement, une page et le client API, sans migration ni nouvelle route.
+V2 : S, deux paramètres bornés dans l'API, l'échappement, et les tests des deux côtés.
 
 ## 7. Options et compromis
 
