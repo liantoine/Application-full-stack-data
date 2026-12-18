@@ -1,5 +1,10 @@
 # Fullstack data application — API, données et pilotage d'agent
 
+> **Rendu d'Antoine Li.** Le projet évalué (GearShare et ses features) est dans
+> [`seances/seance-6-dev-agentic/tp/projet-demo`](seances/seance-6-dev-agentic/tp/projet-demo/README.md) :
+> `cd` dans ce dossier, puis `cp .env.example .env` et `docker compose up`.
+> Les TP des autres séances sont chacun dans `seances/seance-X-.../tp/`.
+
 Bienvenue dans ce module de dernière année (E5) — cours et TP.
 
 Vous allez construire une application fullstack (backend **FastAPI**, frontend Python séparé,
