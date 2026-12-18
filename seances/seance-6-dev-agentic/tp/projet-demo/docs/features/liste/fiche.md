@@ -1,12 +1,13 @@
 # Fiche feature — Recherche, filtre et pagination de la liste des objets
 
-**Statut** : rédigée après l'implémentation
+**Statut** : V1 rédigée après l'implémentation ; V2 (US-04) validée avant le code
 **Auteurs** : Antoine Li
-**Date** : 2026-12-11 (feature livrée le 2026-12-01)
+**Date** : 2026-12-11 (V1 livrée le 2026-12-01), V2 ajoutée le 2026-12-18
 
-Cette fiche a été écrite après coup : la feature a été codée directement sur `main`, sans fiche
-ni plan, ce qui ne respecte pas le flow de la séance 6. Elle décrit ce qui a été livré, les choix
-faits pendant le développement et ce qu'il reste à faire.
+Les sections 1 à 7 ont été écrites après coup : la V1 a été codée directement sur `main`, sans
+fiche ni plan, ce qui ne respecte pas le flow de la séance 6. La V2 (US-04 en section 4, décisions en sections 8 et 9)
+repart dans le flow normal : fiche, plan, branche, PR, revue. Elle ajoute aussi les tests qui
+manquaient à la V1.
 
 ## 1. Le problème
 
@@ -114,6 +115,35 @@ AC-03.6  Given une adresse avec un numéro de page à 0 ou négatif
          Then  la première page est affichée
 ```
 
+### US-04 — Recherche et adresses robustes (V2)
+
+En tant que visiteur, je veux que la recherche trouve exactement ce que je tape et qu'une adresse
+mal formée m'affiche une page du site, afin de ne pas tomber sur des résultats surprenants ou une
+erreur technique.
+
+```text
+AC-04.1  Given les objets « Clé_12 » et « Clé 12 mm »
+         When  je recherche « _ »
+         Then  seule « Clé_12 » est affichée (le « _ » est cherché tel quel, pas comme un joker)
+
+AC-04.2  Given les objets « Remise 50% » et « Perceuse »
+         When  je recherche « % »
+         Then  seule « Remise 50% » est affichée
+
+AC-04.3  Given une recherche de plus de 100 caractères (adresse modifiée à la main)
+         When  la page s'affiche
+         Then  elle est refusée : un message du site indique que la recherche est trop longue,
+               sans liste d'objets ni erreur technique
+
+AC-04.4  Given une adresse dont le numéro de page n'est pas un nombre (« abc »)
+         When  j'ouvre cette page
+         Then  la première page est affichée, comme pour un numéro à 0
+
+AC-04.5  Given une adresse avec une valeur inattendue pour « Disponibles seulement »
+         When  j'ouvre cette page
+         Then  la liste est affichée sans filtre, comme si la case n'était pas cochée
+```
+
 ## 5. Hors périmètre
 
 - Recherche dans la description des objets.
@@ -143,11 +173,11 @@ AC-03.6  Given une adresse avec un numéro de page à 0 ou négatif
   et elle est échappée par Jinja2 à l'affichage (AC-01.4).
 - Caractères spéciaux : `%` et `_` ne sont pas échappés avant le `ILIKE`. Chercher « _ »
   renvoie donc tous les objets. Pas de fuite (les objets sont publics), mais le résultat est
-  surprenant.
+  surprenant. Corrigé en V2 (AC-04.1, AC-04.2).
 - Longueur : la recherche est limitée à 100 caractères dans le formulaire seulement, l'API
-  accepte n'importe quelle longueur.
+  accepte n'importe quelle longueur. Corrigé en V2 (AC-04.3).
 - Paramètres invalides : une adresse avec `page=abc` ou `disponible=abc` renvoie une erreur
-  422 en JSON brut au lieu d'une page du site.
+  422 en JSON brut au lieu d'une page du site. Corrigé en V2 (AC-04.4, AC-04.5).
 - Performance : un `ILIKE '%...%'` ne peut pas utiliser d'index classique, toute la table est
   parcourue. Sans importance au volume du projet ; sinon un index `pg_trgm`.
 - Pagination par décalage : si un objet est publié pendant qu'on passe d'une page à l'autre,
@@ -155,7 +185,8 @@ AC-03.6  Given une adresse avec un numéro de page à 0 ou négatif
 
 ### 6.3. Taille estimée
 
-S : frontend seulement, une page et le client API, sans migration ni nouvelle route.
+V1 : S, frontend seulement, une page et le client API, sans migration ni nouvelle route.
+V2 : S, deux paramètres bornés dans l'API, l'échappement, et les tests des deux côtés.
 
 ## 7. Options et compromis
 
@@ -170,15 +201,25 @@ S : frontend seulement, une page et le client API, sans migration ni nouvelle ro
 
 ## 8. MVP et itérations suivantes
 
-- **MVP** (livré) : US-01, US-02, US-03.
-- **V2** : tests backend de la recherche et du filtre, échappement de `%` et `_`, page d'erreur
-  propre pour un paramètre invalide, recherche dans la description.
-- **Plus tard / backlog** : tri, nombre total de résultats, filtre par créneau libre, note
-  moyenne dans la liste.
+- **MVP** (livré le 2026-12-01) : US-01, US-02, US-03.
+- **V2** : US-04, plus des tests automatiques pour tous les critères de la V1 (backend pour
+  l'API, frontend pour l'affichage).
+- **Plus tard / backlog** : recherche dans la description, tri, nombre total de résultats,
+  filtre par créneau libre, note moyenne dans la liste.
 
 ## 9. Questions ouvertes
 
-- Faut-il échapper `%` et `_` dans l'API, ou les laisser comme jokers ?
-- Faut-il limiter la longueur de la recherche côté API aussi ?
+Tranchées pour la V2 :
+
+- `%` et `_` : échappés dans l'API. Personne ne tape un joker SQL volontairement dans un champ
+  de recherche, et le formulaire ne l'explique nulle part.
+- Longueur : limitée à 100 caractères dans l'API aussi. Le `maxlength` du formulaire ne protège
+  que les gens qui passent par le formulaire.
+- Paramètre invalide dans l'adresse : on reste tolérant (page 1, pas de filtre) plutôt que
+  d'afficher une erreur, sauf pour la recherche trop longue qu'on ne peut pas tronquer sans
+  changer ce que l'utilisateur a demandé.
+
+Encore ouverte :
+
 - Faut-il garder la pagination de la liste à 10 si on y ajoute la note moyenne (lignes plus
   hautes) ?

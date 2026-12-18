@@ -1,7 +1,7 @@
 from typing import Annotated, Any
 from urllib.parse import urlencode
 
-from fastapi import APIRouter, Form, Request
+from fastapi import APIRouter, Form, Query, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
 from app.api_client import ApiError, api_client
@@ -11,22 +11,44 @@ from app.templating import templates
 router = APIRouter()
 
 PAR_PAGE = 10
+PAGE_MAX = 10_000  # reste sous la borne de skip de l'API (1 000 000)
+RECHERCHE_MAX = 100  # même limite que l'API
 
 
 @router.get("/items", response_class=HTMLResponse)
 def list_items_page(
-    request: Request, q: str = "", disponible: bool = False, page: int = 1
+    request: Request,
+    q: str = "",
+    disponible_brut: str = Query("", alias="disponible"),
+    page_brute: str = Query("1", alias="page"),
 ) -> HTMLResponse:
+    # disponible et page lus comme du texte : une adresse modifiée à la main (page=abc)
+    # donne la première page sans filtre, pas un 422 en JSON
     q = q.strip()
-    page = max(page, 1)
+    disponible = disponible_brut == "true"  # la valeur envoyée par la case
+    try:
+        page = min(max(int(page_brute), 1), PAGE_MAX)
+    except ValueError:
+        page = 1
     # Case non cochée : on ne filtre pas (et pas "seulement les indisponibles").
     # On demande un objet de plus que la page : s'il revient, il y a une page suivante.
-    items = api_client.list_items(
-        skip=(page - 1) * PAR_PAGE,
-        limit=PAR_PAGE + 1,
-        q=q or None,
-        disponible=True if disponible else None,
-    )
+    try:
+        items = api_client.list_items(
+            skip=(page - 1) * PAR_PAGE,
+            limit=PAR_PAGE + 1,
+            q=q or None,
+            disponible=True if disponible else None,
+        )
+    except ApiError as exc:
+        # Seul un refus de la recherche a un message dédié ; le reste va au gestionnaire global
+        if exc.status_code != 422 or not _vise_la_recherche(exc):
+            raise
+        return templates.TemplateResponse(
+            request,
+            "erreur.html",
+            {"message": f"La recherche ne doit pas dépasser {RECHERCHE_MAX} caractères."},
+            status_code=422,
+        )
 
     def lien_page(numero: int) -> str:
         # Garde la recherche et le filtre d'une page à l'autre
@@ -43,8 +65,15 @@ def list_items_page(
             "disponible": disponible,
             "page": page,
             "lien_precedent": lien_page(page - 1) if page > 1 else None,
-            "lien_suivant": lien_page(page + 1) if len(items) > PAR_PAGE else None,
+            "lien_suivant": lien_page(page + 1) if len(items) > PAR_PAGE and page < PAGE_MAX else None,
+            "recherche_max": RECHERCHE_MAX,
         },
+    )
+
+
+def _vise_la_recherche(exc: ApiError) -> bool:
+    return isinstance(exc.detail, list) and any(
+        erreur.get("loc") == ["query", "q"] for erreur in exc.detail
     )
 
 

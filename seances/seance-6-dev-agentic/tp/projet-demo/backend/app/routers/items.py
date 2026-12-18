@@ -6,13 +6,16 @@ from app.schemas.item import ItemCreate, ItemRead, ItemUpdate
 
 router = APIRouter(prefix="/items", tags=["items"])
 
+SKIP_MAX = 1_000_000
+
 
 @router.get("", response_model=list[ItemRead])
 def list_items(
     service: ItemServiceDep,
-    skip: int = Query(default=0, ge=0),
+    # Borne haute sur skip : au-delà de la capacité d'un BIGINT, PostgreSQL renvoyait une erreur 500
+    skip: int = Query(default=0, ge=0, le=SKIP_MAX),
     limit: int = Query(default=20, ge=1, le=100),
-    q: str | None = None,
+    q: str | None = Query(default=None, max_length=100),
     disponible: bool | None = None,
 ) -> list[Item]:
     return service.lister(skip=skip, limit=limit, q=q, disponible=disponible)

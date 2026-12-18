@@ -17,7 +17,9 @@ class ItemRepository:
         # selectinload : les propriétaires en une seule requête (sinon N+1 à la sérialisation de ItemRead.owner)
         stmt = select(Item).options(selectinload(Item.owner))
         if q:
-            stmt = stmt.where(Item.titre.ilike(f"%{q}%"))  # valeur paramétrée, pas de SQL concaténé
+            # % et _ cherchés tels quels (sinon « _ » renvoie tous les objets) ; valeur paramétrée
+            motif = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+            stmt = stmt.where(Item.titre.ilike(f"%{motif}%", escape="\\"))
         if disponible is not None:
             stmt = stmt.where(Item.disponible == disponible)
         stmt = stmt.order_by(Item.id).offset(skip).limit(limit)
