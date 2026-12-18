@@ -98,6 +98,16 @@ def test_ac_01_6_un_tiers_ne_peut_pas_modifier(api: FausseApi, navigateur_bob: T
     assert api.objets[0]["titre"] == "Vélo de ville"
 
 
+def test_ac_01_6_un_tiers_avec_une_saisie_invalide(api: FausseApi, navigateur_bob: TestClient) -> None:
+    # Revue : l'API répond 422 avant 403, le frontend ne doit pas réafficher le formulaire
+    _velo(api)
+
+    response = navigateur_bob.post("/items/10/modifier", data=_formulaire(titre="Pi"))
+
+    assert response.status_code == 403
+    assert "Modifier l'annonce" not in html.unescape(response.text)
+
+
 def test_ac_01_7_visiteur_renvoye_vers_la_connexion(api: FausseApi, visiteur: TestClient) -> None:
     _velo(api)
 
@@ -108,10 +118,22 @@ def test_ac_01_7_visiteur_renvoye_vers_la_connexion(api: FausseApi, visiteur: Te
 
 
 def test_ac_01_8_annonce_inexistante(api: FausseApi, navigateur_alice: TestClient) -> None:
-    response = navigateur_alice.get("/items/99/modifier")
+    for response in (
+        navigateur_alice.get("/items/99/modifier"),
+        navigateur_alice.post("/items/99/modifier", data=_formulaire(titre="Pi")),
+    ):
+        assert response.status_code == 404
+        assert "Cette page n'existe pas ou plus." in html.unescape(response.text)
 
-    assert response.status_code == 404
-    assert "Cette page n'existe pas ou plus." in html.unescape(response.text)
+
+def test_formulaire_de_creation_inchange(api: FausseApi, navigateur_alice: TestClient) -> None:
+    # Revue : form.html est partagé, la création garde ses textes et son adresse
+    response = navigateur_alice.get("/items/new")
+
+    assert "<h1>Proposer un objet</h1>" in response.text
+    assert 'action="/items"' in response.text
+    assert ">Créer</button>" in response.text
+    assert 'href="/items">Retour à la liste</a>' in response.text
 
 
 # --- US-02 : supprimer son annonce ---

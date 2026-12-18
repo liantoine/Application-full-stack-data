@@ -113,8 +113,8 @@ class FausseApi:
         return self._objet(item_id)
 
     def update_item(self, token: str | None, item_id: int, data: dict[str, Any]) -> dict:
-        # Mêmes refus que l'API : 401, 404, 403, puis 422
-        o = self._objet_a_moi(token, item_id)
+        # Même ordre que l'API : 401, puis 422 (corps validé avant le service), puis 404 / 403
+        self._moi(token)
         self.appels.append(("update_item", item_id, data))
         erreurs = []
         if len(data["titre"]) < 3:
@@ -127,6 +127,7 @@ class FausseApi:
             erreurs.append({"loc": ["body", "tarif_jour"], "msg": "Input should be greater than 0"})
         if erreurs:
             raise ApiError(422, erreurs)
+        o = self._objet_a_moi(token, item_id)
         o.update(data)
         return o
 

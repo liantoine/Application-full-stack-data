@@ -172,6 +172,9 @@ def update_item(
     except ApiError as exc:
         if exc.status_code != 422:
             raise
+        # L'API valide le corps avant de vérifier l'annonce : un tiers ou une annonce absente
+        # recevraient le formulaire. On revérifie, 403 et 404 vont au gestionnaire global.
+        _annonce_du_proprietaire(item_id, token)
         saisie = {**data, "description": description}
         return _formulaire_modification(request, item_id, saisie, exc.messages(), status_code=422)
     return RedirectResponse(f"/items/{item_id}?modification=ok", status_code=303)

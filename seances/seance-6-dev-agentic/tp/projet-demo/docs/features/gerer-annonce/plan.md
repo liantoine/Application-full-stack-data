@@ -65,6 +65,16 @@ Décisions techniques :
   `frontend/tests/conftest.py`, `frontend/tests/test_gerer_annonce.py`
 - **Critères couverts** : AC-02.1 à AC-02.6.
 
+### Corrections après la revue
+
+- Un 422 de l'API à la modification réaffichait le formulaire même pour un tiers ou une annonce
+  inexistante : l'API valide le corps avant que le service ne vérifie l'annonce. Le frontend
+  revérifie l'annonce avant de réafficher (403 ou 404 sinon). Le faux `update_item` des tests
+  suivait l'ordre inverse de l'API, ce qui cachait le défaut : corrigé.
+- Tests ajoutés : `test_ac_01_6_un_tiers_avec_une_saisie_invalide`, cas POST dans
+  `test_ac_01_8_annonce_inexistante`, `test_formulaire_de_creation_inchange`.
+- Écart de découpage : `delete_item` (client API et faux client) est arrivé avec l'étape 2.
+
 ## 4. Traçabilité critères -> tests
 
 | Critère | Test(s) | Étape |
