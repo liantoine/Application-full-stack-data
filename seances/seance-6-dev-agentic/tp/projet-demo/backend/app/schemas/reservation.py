@@ -49,4 +49,5 @@ class ReservationRead(BaseModel):
     date_debut: date
     date_fin: date
     statut: StatutReservation
-    avis_laisse: bool
+    # None pour un tiers aussi : croisé avec les avis publics signés, il désignerait l'emprunteur
+    avis_laisse: bool | None

@@ -38,7 +38,7 @@ class ReservationService:
         # On vide la copie Pydantic, jamais l'objet SQLAlchemy (il serait enregistré au commit)
         vue = ReservationRead.model_validate(reservation)
         if not est_partie(reservation, current_user_id):
-            vue = vue.model_copy(update={"borrower_id": None, "borrower": None})
+            vue = vue.model_copy(update={"borrower_id": None, "borrower": None, "avis_laisse": None})
         return vue
 
     def obtenir(self, reservation_id: int) -> Reservation:

@@ -120,11 +120,13 @@ def test_ac_02_3_un_pret_entre_deux_autres_n_apparait_pas(
 def test_ac_02_4_aucun_pret(
     client_alice: TestClient, db: Session, item_velo: Item, item_tente: Item, alice: User
 ) -> None:
-    _reserver(db, item_tente, alice, date(2026, 10, 1))
+    # Alice a un objet, jamais réservé, et un emprunt : seul l'emprunt revient
+    tente = _reserver(db, item_tente, alice, date(2026, 10, 1))
 
     response = client_alice.get("/reservations")
 
-    assert all(r["item"]["owner"]["id"] != alice.id for r in response.json())
+    assert response.status_code == 200
+    assert _ids(response) == {tente.id}
 
 
 # --- US-03 : filtre par statut ---

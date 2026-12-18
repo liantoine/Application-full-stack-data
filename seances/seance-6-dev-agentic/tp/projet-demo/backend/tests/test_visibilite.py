@@ -55,7 +55,7 @@ def test_ac_05_2_un_tiers_ne_peut_pas_identifier_l_emprunteur(
         "date_debut": "2026-09-01",
         "date_fin": "2026-09-05",
         "statut": "active",
-        "avis_laisse": False,
+        "avis_laisse": None,
     }]
     assert "Bob" not in response.text
 
@@ -70,6 +70,18 @@ def test_ac_05_2_la_reputation_ne_relie_pas_un_avis_a_une_reservation(
 
     [avis] = response.json()["avis"]
     assert "reservation_id" not in avis
+
+
+def test_ac_05_2_un_tiers_ne_sait_pas_quel_pret_a_recu_un_avis(
+    client_carol: TestClient, db: Session, pret_termine: Reservation, item_velo: Item
+) -> None:
+    db.add(Avis(reservation_id=pret_termine.id, note=4))
+    db.flush()
+
+    [vue] = client_carol.get("/reservations", params={"item_id": item_velo.id}).json()
+
+    # Sinon : un seul prêt avec avis + un seul avis signé « Bob » = Bob a emprunté à ces dates
+    assert vue["avis_laisse"] is None
 
 
 @pytest.mark.parametrize("nom_client", ["client_alice", "client_bob"])
