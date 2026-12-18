@@ -13,6 +13,7 @@
       <a href="/items">Objets</a>
       {# Affichage seulement : seul le backend sait si le jeton est encore valide #}
       {% if request.cookies.get("access_token") %}
+        <a href="/mes-reservations">Mes réservations</a>
         <form method="post" action="/deconnexion">
           <button type="submit">Se déconnecter</button>
         </form>

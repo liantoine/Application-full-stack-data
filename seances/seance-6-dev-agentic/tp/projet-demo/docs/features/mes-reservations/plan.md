@@ -133,8 +133,6 @@ Décisions techniques :
   - `frontend/app/routers/reservations.py`
   - `frontend/app/templates/reservations/mes_reservations.html` (nouveau)
   - `frontend/app/templates/base.html` (lien dans le menu)
-  - `frontend/app/main.py` (message propre pour un 422 sur une page)
-  - `frontend/app/static/style.css`
   - `frontend/requirements.txt`, `frontend/Dockerfile`, `docker-compose.yml` (pytest, dossier tests)
   - `frontend/pytest.ini`, `frontend/tests/conftest.py`, `frontend/tests/test_mes_reservations.py` (nouveaux)
 - **Changements** :
@@ -142,10 +140,11 @@ Décisions techniques :
   - Sans cookie : redirection vers `/connexion?suivant=/mes-reservations`.
   - Section « Mes emprunts » = lignes dont l'objet ne m'appartient pas, « Prêts de mes objets »
     = les autres ; message dédié pour une section vide, sans filtre ou avec filtre.
-  - Filtre inconnu : l'API renvoie 422, la page d'erreur affiche « Filtre de statut invalide ».
+  - Filtre inconnu : l'API renvoie 422, la route l'attrape et affiche « Filtre de statut
+    invalide. » (pas dans le gestionnaire global de `main.py`, prévu au départ : le message
+    serait trop vague pour les autres pages).
 - **Tests à écrire** (frontend, API simulée) :
   - `test_ac_01_1_section_mes_emprunts`
-  - `test_ac_01_2_rien_d_autre_que_la_reponse_de_l_api`
   - `test_ac_01_3_message_aucun_emprunt`
   - `test_ac_01_4_visiteur_renvoye_vers_la_connexion_puis_la_page`
   - `test_ac_02_1_section_prets_de_mes_objets`
@@ -154,8 +153,9 @@ Décisions techniques :
   - `test_ac_03_1_filtre_transmis_a_l_api`
   - `test_ac_03_3_filtre_invalide_message`
   - `test_ac_03_4_message_aucun_resultat_pour_le_filtre`
-- **Critères d'acceptation couverts** : affichage de AC-01.1 à AC-03.4 (AC-02.3 et AC-03.2
-  sont entièrement côté API, étape 2)
+  - `test_lien_dans_le_menu_une_fois_connecte`
+- **Critères d'acceptation couverts** : affichage de AC-01.1 à AC-03.4 (AC-01.2, AC-02.3 et
+  AC-03.2 sont entièrement côté API, étape 2 : la page n'affiche que ce que l'API renvoie)
 - **Vérification** :
 
   ```bash
@@ -193,7 +193,7 @@ Décisions techniques :
 | Critère | Test(s) | Étape |
 |---|---|---|
 | AC-01.1 | `test_ac_01_1_mes_emprunts_avec_objet_proprietaire_dates_statut`, `test_ac_01_1_section_mes_emprunts` | 2, 3 |
-| AC-01.2 | `test_ac_01_2_la_reservation_d_un_autre_n_apparait_pas`, `test_ac_01_2_rien_d_autre_que_la_reponse_de_l_api` | 2, 3 |
+| AC-01.2 | `test_ac_01_2_la_reservation_d_un_autre_n_apparait_pas` | 2 |
 | AC-01.3 | `test_ac_01_3_aucun_emprunt`, `test_ac_01_3_message_aucun_emprunt` | 2, 3 |
 | AC-01.4 | `test_ac_01_4_visiteur_renvoye_vers_la_connexion_puis_la_page` | 3 |
 | AC-02.1 | `test_ac_02_1_prets_de_mes_objets_avec_emprunteur`, `test_ac_02_1_section_prets_de_mes_objets` | 2, 3 |

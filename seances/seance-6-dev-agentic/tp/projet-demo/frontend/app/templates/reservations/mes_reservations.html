@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Mes réservations - GearShare{% endblock %}
+
+{% macro ligne(reservation, personne) %}
+  <tr>
+    <td><a href="/items/{{ reservation.item.id }}">{{ reservation.item.titre }}</a></td>
+    <td>{{ personne.display_name }}</td>
+    <td>{{ reservation.date_debut }}</td>
+    <td>{{ reservation.date_fin }}</td>
+    <td>{{ libelles[reservation.statut] }}</td>
+  </tr>
+{% endmacro %}
+
+{% block content %}
+<h1>Mes réservations</h1>
+
+<form method="get" action="/mes-reservations" class="recherche">
+  <label for="statut">Statut</label>
+  <select id="statut" name="statut">
+    <option value="">Tous</option>
+    {% for valeur, libelle in libelles.items() %}
+      <option value="{{ valeur }}" {% if statut == valeur %}selected{% endif %}>{{ libelle }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">Filtrer</button>
+</form>
+
+{% if statut and not emprunts and not prets %}
+  <p>Aucune réservation « {{ libelles[statut] }} ». <a href="/mes-reservations">Voir toutes mes réservations</a></p>
+{% else %}
+
+<section id="emprunts">
+  <h2>Mes emprunts</h2>
+  {% if emprunts %}
+    <table>
+      <thead>
+        <tr><th>Objet</th><th>Propriétaire</th><th>Du</th><th>Au</th><th>Statut</th></tr>
+      </thead>
+      <tbody>
+        {% for reservation in emprunts %}{{ ligne(reservation, reservation.item.owner) }}{% endfor %}
+      </tbody>
+    </table>
+  {% elif statut %}
+    <p>Aucun emprunt « {{ libelles[statut] }} ».</p>
+  {% else %}
+    <p>Vous n'avez aucun emprunt.</p>
+  {% endif %}
+</section>
+
+<section id="prets">
+  <h2>Prêts de mes objets</h2>
+  {% if prets %}
+    <table>
+      <thead>
+        <tr><th>Objet</th><th>Emprunteur</th><th>Du</th><th>Au</th><th>Statut</th></tr>
+      </thead>
+      <tbody>
+        {% for reservation in prets %}{{ ligne(reservation, reservation.borrower) }}{% endfor %}
+      </tbody>
+    </table>
+  {% elif statut %}
+    <p>Aucun prêt « {{ libelles[statut] }} » sur vos objets.</p>
+  {% else %}
+    <p>Aucun de vos objets n'a été réservé.</p>
+  {% endif %}
+</section>
+
+{% endif %}
+{% endblock %}
