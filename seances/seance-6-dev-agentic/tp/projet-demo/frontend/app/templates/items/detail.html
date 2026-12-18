@@ -78,7 +78,7 @@
               </form>
             {% endif %}
             {% if reservation.statut == "terminee" and est_emprunteur %}
-              {% if reservation.id in avis_par_reservation %}
+              {% if reservation.avis_laisse %}
                 Avis laissé
               {% else %}
                 {% set valeurs = saisie_avis if saisie_avis and saisie_avis.reservation_id == reservation.id else {} %}

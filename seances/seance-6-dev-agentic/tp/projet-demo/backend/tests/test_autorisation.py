@@ -37,7 +37,9 @@ MATRICE = [
     ("GET", "/reservations", None, "client_carol", 200),
     ("GET", "/reservations/{resa}", None, "client", 401),
     ("GET", "/reservations/{resa}", None, "client_bob", 200),
-    ("GET", "/reservations/{resa}", None, "client_carol", 200),
+    ("GET", "/reservations/{resa}", None, "client_alice", 200),
+    # Tiers : introuvable plutôt que 403, pour ne pas confirmer qu'elle existe
+    ("GET", "/reservations/{resa}", None, "client_carol", 404),
     # Annulation : emprunteur ou propriétaire de l'item, pas les autres
     ("PATCH", "/reservations/{resa}", {"statut": "annulee"}, "client", 401),
     ("PATCH", "/reservations/{resa}", {"statut": "annulee"}, "client_bob", 200),

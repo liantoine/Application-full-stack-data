@@ -30,7 +30,8 @@ class ReservationRead(BaseModel):
 
     id: int
     item_id: int
-    borrower_id: int
+    borrower_id: int | None  # None pour un tiers : il voit le créneau, pas qui l'a pris
     date_debut: date
     date_fin: date
     statut: Literal["active", "annulee", "terminee"]
+    avis_laisse: bool
