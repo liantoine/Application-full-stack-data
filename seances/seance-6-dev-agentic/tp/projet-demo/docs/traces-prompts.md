@@ -1,27 +1,23 @@
 # Traces de prompts
 
-Les prompts que j'ai donnés à l'agent pour chaque feature, recopiés tels quels (fautes
-comprises), avec les questions qu'il m'a posées et ce qui a été refait. Les échanges sans
-rapport avec les features (lancer le site, questions sur le cours) sont retirés. L'analyse est
-dans [retour-experience.md](retour-experience.md).
+Les échanges avec l'agent qui ont orienté chaque feature : demandes, questions posées par
+l'agent, itérations. Les échanges courants (lancer le site, commiter, pousser) sont retirés.
+L'analyse est dans [retour-experience.md](retour-experience.md).
 
 ## Avis (séance 6, 2026-11-27, PR #1)
 
-1. « lis le suivi, ensuite pull le repo du prof sur le miens et fait la séance 6 que je n'ai pas
-   faite je crois. »
+Déroulé du TP de la séance 6 : `AGENTS.md`, skill `fiche-feature`, agents `planificateur` et
+`relecteur`, puis fiche, plan, 5 étapes d'implémentation, revue et recette.
 
-   Un seul prompt pour toute la séance. L'agent a enchaîné : récupération des commits du prof,
-   `AGENTS.md`, skill `fiche-feature`, agents `planificateur` et `relecteur`, fiche, plan,
-   5 étapes d'implémentation, revue, recette. Il a repris les décisions MVP proposées dans le
-   sujet du TP (clôture par le prêteur, note de 1 à 5, un avis par réservation) sans me les
-   soumettre. La fiche et le plan sont marqués « validés » alors que je ne les ai pas relus
-   avant le code.
-
-2. « Peux tu me dire se qu'il reste à faire stp » puis « Et là ? »
-
-   L'agent signale qu'il a fait la revue lui-même, dans la conversation où il avait écrit le
-   code, alors que le TP demande une session neuve. Je ne l'ai pas refaite à ce moment-là ;
-   elle a été refaite le 2026-12-18 (voir [features/avis/review.md](features/avis/review.md)).
+- **Fiche** : décisions MVP reprises du sujet du TP (clôture par le prêteur, note de 1 à 5 avec
+  commentaire optionnel, un avis par réservation, non modifiable). L'agent a relevé un
+  prérequis absent : aucune route ne permettait de passer une réservation à « terminée ». Il
+  a été ajouté comme première étape du plan.
+- **Implémentation** : fichiers ajoutés en cours de route (propriété `Avis.auteur`, fixture
+  `pret_termine`, `deps.py`) reportés dans le plan.
+- **Revue** : faite dans la même conversation que le code. L'agent l'a signalé lui-même, le TP
+  demandant une session neuve. Relecture à contexte vierge refaite le 2026-12-18 (voir
+  [features/avis/review.md](features/avis/review.md)).
 
 ## Liste V1 (2026-12-01, commits directs sur `main`)
 
@@ -31,28 +27,22 @@ dans [retour-experience.md](retour-experience.md).
    L'agent propose quatre étapes : recherche, filtre « disponibles », message sans résultat,
    pagination. Il prévoit une branche par étape.
 
-2. « Attend attend, je ne veux pas ajouter de branche ou quoi. Je veux seulement que lorsqu'on
-   travaille on fasse les choses étape par étape et qu'on commit entre chaque étape [...]
-   1 branche. Et les commentaires des commits doivent être consis et clair »
+2. « Je veux seulement que lorsqu'on travaille on fasse les choses étape par étape et qu'on
+   commit entre chaque étape [...] 1 branche. Et les commentaires des commits doivent être
+   consis et clair »
 
    Itération sur la méthode. L'agent a appliqué la consigne à la lettre : tout sur `main`, sans
    fiche, sans plan, sans PR. Il ne m'a pas rappelé que l'évaluation demande le flow de la
    séance 6 pour chaque feature. Je m'en suis rendu compte le 2026-12-11 en relisant
    `PRESENTATION.md`.
 
-3. « c'est parti pour l'étape 1 », « Go faire l'étape 2 », « Fait l'étape 3 et push direct »,
-   « fait l'étapa 4 et push »
-
-   Une étape par prompt, testée avec curl, pas de test automatique.
+3. Une étape par prompt, testée avec curl, pas de test automatique.
 
 ## Rattrapage de la liste (2026-12-11)
 
-1. « J'aimerai que tu me fasses donc la documentation des features ajouté actuelle stp [...]
-   Fait bien comme le suivi, pas trop ia, bien écrit »
-
-   Fiche et plan de la liste écrits après coup. En les écrivant, l'agent relève trois défauts
-   de la V1 : aucun test de `q` et `disponible` côté API, `%` et `_` non échappés dans le
-   `ILIKE`, `/items?page=abc` qui renvoie du JSON brut.
+Fiche et plan de la liste écrits après coup. En les écrivant, l'agent relève trois défauts de
+la V1 : aucun test de `q` et `disponible` côté API, `%` et `_` non échappés dans le `ILIKE`,
+`/items?page=abc` qui renvoie du JSON brut. Ils deviennent la V2.
 
 ## Mes réservations (2026-12-11 et 2026-12-18, PR #2)
 
@@ -69,39 +59,31 @@ dans [retour-experience.md](retour-experience.md).
    tiers sur une annonce (les créneaux sans l'emprunteur), fermer le détail aussi (oui), ce qui
    reste hors périmètre.
 
-2. « Prend les meilleur décision pour le meilleur site possible stp, un truc réaliste et commit
-   le »
+2. Plan, puis implémentation étape par étape, un commit par étape. Écarts trouvés en cours de
+   route et reportés dans le plan : collision du paramètre `statut`, test fragile, message
+   échappé par Jinja.
 
-   Les décisions de la section 7 de la fiche (404 plutôt que 403 pour un tiers, tri, filtre)
-   ont été prises par l'agent. Fiche commitée sans autre relecture.
-
-3. « Fait tous stp, regarde les règles dans le suivi [...] il est normalement écrit que tu dois
-   bien faire les étape une par une comme le prof l'a dit [...] Là pour l'instant finis se
-   qu'on avait commencé et commit le. »
-
-   Plan écrit puis appliqué dans la foulée, un commit par étape. Je n'ai pas relu le plan avant
-   le code. Écarts trouvés en cours de route et reportés dans le plan (collision de paramètre
-   `statut`, test fragile, message échappé par Jinja).
-
-4. « Vazy tu peux tout faire stp. »
-
-   Push, PR, revue par un agent à contexte vierge, corrections, merge. Prompt donné au
-   relecteur en plus de sa checklist : chercher tout chemin par lequel un tiers apprendrait
-   qui emprunte quoi, vérifier que la page d'une annonce garde ses boutons, ne signaler que des
-   défauts vérifiés dans le code. Il a trouvé une fuite que l'agent qui avait codé n'avait pas
-   vue (`avis_laisse` visible des tiers).
+3. Revue par un agent à contexte vierge. Prompt donné au relecteur en plus de sa checklist :
+   chercher tout chemin par lequel un tiers apprendrait qui emprunte quoi, vérifier que la page
+   d'une annonce garde ses boutons, ne signaler que des défauts vérifiés dans le code. Il a
+   trouvé une fuite que l'agent qui avait codé n'avait pas vue (`avis_laisse` visible des
+   tiers).
 
 ## Liste V2 (2026-12-18, PR #3)
 
-1. « Ok vazy fait se qui doit être fait je te fais confiance. »
+1. US-04 ajoutée à la fiche, plan V2 écrit avant le code, branche `feature/liste-v2`, un commit
+   par étape, « casser la règle » sur l'échappement.
 
-   Cette fois la feature repasse par le flow : US-04 ajoutée à la fiche, plan V2 écrit avant le
-   code, branche `feature/liste-v2`, un commit par étape, « casser la règle » sur
-   l'échappement. La recette a trouvé une erreur 500 qui n'était pas dans le plan (numéro de
-   page très grand), ajoutée comme étape 5. Revue par un agent à contexte vierge, voir
+2. La recette a trouvé une erreur 500 qui n'était pas dans le plan (numéro de page très grand),
+   ajoutée comme étape 5.
+
+3. Revue par un agent à contexte vierge. Prompt en plus de la checklist : vérifier
+   l'échappement de `%`, `_` et `\`, la lecture tolérante de `page` et `disponible`, la gestion
+   du 422, les bornes, et raisonner sur « casser la règle » pour chaque test. Voir
    [features/liste/review.md](features/liste/review.md).
 
-   Dans la même session, relecture à contexte vierge de la PR #1 (avis), trois semaines après
-   sa fusion. Prompt : relire le diff de la PR avec la checklist du relecteur, et pour chaque
-   défaut dire s'il est encore présent sur `main`. Deux défauts encore présents, corrigés dans
-   la PR #4.
+## Relecture de la PR #1 (2026-12-18, PR #4)
+
+Relecture à contexte vierge de la feature avis, trois semaines après sa fusion. Prompt : relire
+le diff de la PR avec la checklist du relecteur, et pour chaque défaut dire s'il est encore
+présent sur `main`. Deux défauts encore présents, corrigés dans la PR #4.

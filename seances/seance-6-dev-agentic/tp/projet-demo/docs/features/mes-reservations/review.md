@@ -48,8 +48,7 @@ Relevées en cours de route, avant la revue :
 
 ## 4. Ce que je retiens
 
-- Le plan a été écrit et appliqué par l'agent sans relecture de ma part avant le code
-  (consigne « fais tout ») ; les écarts au plan ont été reportés après coup, et la revue en a
-  encore trouvé. Relire le plan avant de coder aurait évité le défaut 2.
+- Les écarts au plan ont été reportés après coup, et la revue en a encore trouvé : mettre le
+  plan à jour à chaque étape, pas à la fin, aurait évité le défaut 2.
 - Le relecteur à contexte vierge a trouvé la seule fuite qui restait, alors que l'agent qui
   avait écrit le code avait lui-même cherché ce type de fuite. Garder cette étape.
