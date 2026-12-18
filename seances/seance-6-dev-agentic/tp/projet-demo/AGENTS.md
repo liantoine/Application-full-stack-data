@@ -22,7 +22,8 @@ Prêt de matériel entre particuliers. Projet du module full stack (séances 1 �
 ```bash
 cp .env.example .env                       # une fois
 docker compose up --build                  # db + migrate + backend + frontend
-docker compose exec db createdb -U gearshare gearshare_test   # une fois, base de test
+# base de test : créée au premier démarrage (db/init) ; sur un volume plus ancien :
+docker compose exec db createdb -U gearshare gearshare_test
 docker compose run --rm backend pytest     # tous les tests
 docker compose run --rm backend pytest -k avis
 docker compose run --rm --no-deps frontend pytest   # tests du frontend
