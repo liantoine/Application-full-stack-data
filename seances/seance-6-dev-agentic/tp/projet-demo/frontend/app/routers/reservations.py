@@ -1,17 +1,25 @@
 from datetime import date
 from typing import Annotated
+from urllib.parse import urlencode
 
 from fastapi import APIRouter, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
 from app.api_client import ApiError, api_client
 from app.auth import Token
+from app.routers.auth import chemin_local
 from app.routers.items import contexte_annonce
 from app.templating import templates
 
 router = APIRouter()
 
 LIBELLES_STATUT = {"active": "en cours", "annulee": "annulée", "terminee": "terminée"}
+
+
+def avec_param(chemin: str, **params: str) -> str:
+    # Le chemin de retour peut déjà porter un filtre (?statut=active)
+    separateur = "&" if "?" in chemin else "?"
+    return chemin + separateur + urlencode(params)
 
 
 @router.get("/mes-reservations", response_class=HTMLResponse)
@@ -37,6 +45,8 @@ def mes_reservations_page(request: Request, token: Token, statut: str = "") -> R
             "prets": prets,
             "statut": statut,
             "libelles": LIBELLES_STATUT,
+            # Après une action, on revient sur la page avec le même filtre
+            "retour": avec_param("/mes-reservations", statut=statut) if statut else request.url.path,
         },
     )
 
@@ -67,21 +77,23 @@ def reserver(
     return RedirectResponse(f"/items/{item_id}?reservation=ok", status_code=303)
 
 
-# Un formulaire HTML ne fait pas de PATCH : on reçoit un POST et on appelle PATCH sur l'API
+# Un formulaire HTML ne fait pas de PATCH : on reçoit un POST et on appelle PATCH sur l'API.
+# `retour` : page d'où vient l'action (annonce ou « Mes réservations »), chemin local seulement.
 @router.post("/reservations/{reservation_id}")
 def changer_statut(
     reservation_id: int,
     token: Token,
     statut: Annotated[str, Form()],
-    item_id: Annotated[int, Form()],
+    retour: Annotated[str, Form()] = "",
 ) -> Response:
+    retour = chemin_local(retour)
     try:
         api_client.update_reservation(token, reservation_id, statut)
     except ApiError as exc:
         if exc.status_code != 409:  # 409 : réservation déjà annulée ou terminée
             raise
-        return RedirectResponse(f"/items/{item_id}?statut=conflit", status_code=303)
-    return RedirectResponse(f"/items/{item_id}", status_code=303)
+        return RedirectResponse(avec_param(retour, erreur="conflit"), status_code=303)
+    return RedirectResponse(avec_param(retour, action=statut), status_code=303)
 
 
 @router.post("/reservations/{reservation_id}/avis")

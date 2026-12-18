@@ -173,7 +173,8 @@ Décisions techniques :
   - `frontend/tests/test_mes_reservations.py`
 - **Changements** :
   - `POST /reservations/{id}` lit `retour` (chemin local, `/items` sinon) ; succès ->
-    `retour?action=ok`, 409 -> `retour?statut=conflit`.
+    `retour?action=<statut>`, 409 -> `retour?erreur=conflit`. Le paramètre s'appelait
+    `statut=conflit` sur l'annonce : renommé, il aurait été lu comme filtre sur la nouvelle page.
   - Boutons : « Annuler » pour une réservation active (emprunteur et prêteur), « Clôturer »
     pour le prêteur seulement ; lien « Laisser un avis » vers l'annonce si prêt terminé sans
     avis, « Avis laissé » sinon.
@@ -183,6 +184,7 @@ Décisions techniques :
   - `test_ac_04_3_pas_de_cloture_pour_l_emprunteur`
   - `test_ac_04_4_lien_avis_ou_avis_laisse`
   - `test_ac_04_5_action_sur_une_reservation_plus_active`
+  - `test_ac_04_1_le_filtre_est_garde_apres_l_action`
   - `test_retour_vers_un_autre_site_refuse`
 - **Critères d'acceptation couverts** : AC-04.1 à AC-04.5 (le refus lui-même, côté API, est
   déjà testé par `test_ac_01_4` de la feature avis et les tests d'annulation)
