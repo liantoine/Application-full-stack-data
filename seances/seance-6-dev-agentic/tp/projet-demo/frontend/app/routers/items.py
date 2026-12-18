@@ -1,7 +1,7 @@
 from typing import Annotated, Any
 from urllib.parse import urlencode
 
-from fastapi import APIRouter, Form, Request
+from fastapi import APIRouter, Form, Query, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
 from app.api_client import ApiError, api_client
@@ -15,18 +15,38 @@ PAR_PAGE = 10
 
 @router.get("/items", response_class=HTMLResponse)
 def list_items_page(
-    request: Request, q: str = "", disponible: bool = False, page: int = 1
+    request: Request,
+    q: str = "",
+    disponible_brut: str = Query("", alias="disponible"),
+    page_brute: str = Query("1", alias="page"),
 ) -> HTMLResponse:
+    # disponible et page lus comme du texte : une adresse modifiée à la main (page=abc)
+    # donne la première page sans filtre, pas un 422 en JSON
     q = q.strip()
-    page = max(page, 1)
+    disponible = disponible_brut == "true"  # la valeur envoyée par la case
+    try:
+        page = max(int(page_brute), 1)
+    except ValueError:
+        page = 1
     # Case non cochée : on ne filtre pas (et pas "seulement les indisponibles").
     # On demande un objet de plus que la page : s'il revient, il y a une page suivante.
-    items = api_client.list_items(
-        skip=(page - 1) * PAR_PAGE,
-        limit=PAR_PAGE + 1,
-        q=q or None,
-        disponible=True if disponible else None,
-    )
+    try:
+        items = api_client.list_items(
+            skip=(page - 1) * PAR_PAGE,
+            limit=PAR_PAGE + 1,
+            q=q or None,
+            disponible=True if disponible else None,
+        )
+    except ApiError as exc:
+        if exc.status_code != 422:
+            raise
+        # Seule la recherche peut être refusée par l'API (plus de 100 caractères)
+        return templates.TemplateResponse(
+            request,
+            "erreur.html",
+            {"message": "La recherche ne doit pas dépasser 100 caractères."},
+            status_code=422,
+        )
 
     def lien_page(numero: int) -> str:
         # Garde la recherche et le filtre d'une page à l'autre

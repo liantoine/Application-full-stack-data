@@ -77,6 +77,8 @@ class FausseApi:
     ) -> list[dict]:
         # Même comportement que l'API : titre qui contient q (sans la casse), filtre, skip/limit
         self.appels.append(("list_items", skip, limit, q, disponible))
+        if q is not None and len(q) > 100:
+            raise ApiError(422, [{"loc": ["query", "q"], "msg": "String should have at most 100 characters"}])
         trouves = [
             o for o in self.objets
             if (q is None or q.lower() in o["titre"].lower())

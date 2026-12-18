@@ -153,3 +153,36 @@ def test_ac_03_6_page_zero_ou_negative(api: FausseApi, visiteur: TestClient) -> 
         response = visiteur.get("/items", params={"page": numero})
 
         assert _titres(response.text)[0] == "Objet 01"
+
+
+# --- US-04 : adresses mal formées (V2) ---
+
+
+def test_ac_04_3_recherche_trop_longue_refusee(api: FausseApi, visiteur: TestClient) -> None:
+    api.objets = [objet(1, "Perceuse")]
+
+    response = visiteur.get("/items", params={"q": "p" * 101})
+
+    assert response.status_code == 422
+    assert "La recherche ne doit pas dépasser 100 caractères." in response.text
+    assert _titres(response.text) == []
+
+
+def test_ac_04_4_page_pas_un_nombre(api: FausseApi, visiteur: TestClient) -> None:
+    api.objets = _objets(25)
+
+    for numero in ("abc", "2.5", "--3", ""):
+        response = visiteur.get("/items", params={"page": numero})
+
+        assert response.status_code == 200
+        assert _titres(response.text)[0] == "Objet 01"
+
+
+def test_ac_04_5_filtre_valeur_inattendue(api: FausseApi, visiteur: TestClient) -> None:
+    api.objets = [objet(1, "Tente", disponible=False), objet(2, "Hamac")]
+
+    response = visiteur.get("/items", params={"disponible": "abc"})
+
+    assert response.status_code == 200
+    assert _titres(response.text) == ["Tente", "Hamac"]
+    assert not re.search(r'name="disponible" value="true"\s+checked', response.text)
