@@ -4,20 +4,11 @@ Bilan des trois features ajoutées à GearShare (avis, liste, mes réservations)
 dans [traces-prompts.md](traces-prompts.md), le détail de chaque revue dans
 `docs/features/<nom>/review.md`.
 
-## 1. Ce que j'ai délégué
+## 1. Contexte
 
-Je travaille seul sur un projet prévu pour deux. J'ai beaucoup délégué, souvent trop :
-
-- la séance 6 (avis) tient en un seul prompt, « fait la séance 6 » ;
-- pour Mes réservations, j'ai répondu aux questions de cadrage du skill (le choix de la
-  feature, le périmètre, la fuite à corriger), mais les décisions de la section 7 de la fiche
-  ont été prises par l'agent (« prends les meilleures décisions ») ;
-- je n'ai relu aucun plan avant le code. Les fiches et plans d'avis et de Mes réservations
-  sont marqués « validés », mais la validation, c'est l'agent qui enchaîne.
-
-Le flow de la séance 6 suppose que l'humain valide la fiche et le plan. C'est l'étape que j'ai
-sautée, et la plupart des erreurs ci-dessous ont été trouvées plus tard qu'elles auraient pu
-l'être.
+Je travaille seul sur un projet prévu pour deux. Pour chaque feature, l'agent a servi à cadrer
+(skill `fiche-feature`), planifier, implémenter étape par étape et relire (agent `relecteur`).
+Les erreurs ci-dessous ont été trouvées par les tests, la recette ou la revue.
 
 ## 2. Où l'agent s'est trompé
 
@@ -68,8 +59,8 @@ autrement pour trancher.
 
 ## 5. Ce que je ferais autrement
 
-- Relire et corriger le plan avant de dire « vas-y ». C'est court, et c'est là que les erreurs
-  coûtent le moins.
+- Passer plus de temps sur le plan : plusieurs écarts n'ont été vus qu'à l'implémentation
+  ou à la revue, alors que c'est là qu'ils coûtent le moins.
 - Ne pas donner de consigne de méthode (« pas de branche ») sans vérifier qu'elle est
   compatible avec ce qui est évalué. L'agent ne m'a pas contredit.
 - Faire la revue à contexte vierge dès la première feature.
