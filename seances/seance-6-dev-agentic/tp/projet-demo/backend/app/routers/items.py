@@ -12,7 +12,7 @@ def list_items(
     service: ItemServiceDep,
     skip: int = Query(default=0, ge=0),
     limit: int = Query(default=20, ge=1, le=100),
-    q: str | None = None,
+    q: str | None = Query(default=None, max_length=100),
     disponible: bool | None = None,
 ) -> list[Item]:
     return service.lister(skip=skip, limit=limit, q=q, disponible=disponible)

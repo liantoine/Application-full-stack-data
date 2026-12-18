@@ -66,3 +66,36 @@ def test_liste_skip_et_limit(client: TestClient, objets: CreerObjets) -> None:
     assert _titres(client, limit=10) == [f"Objet {n:02d}" for n in range(1, 11)]
     assert _titres(client, skip=20, limit=10) == [f"Objet {n:02d}" for n in range(21, 26)]
     assert _titres(client, skip=30, limit=10) == []
+
+
+# --- US-04 : recherche littérale et longueur limitée (V2) ---
+
+
+def test_ac_04_1_souligne_cherche_tel_quel(client: TestClient, objets: CreerObjets) -> None:
+    objets("Clé_12", "Clé 12 mm")
+
+    assert _titres(client, q="_") == ["Clé_12"]
+
+
+def test_ac_04_2_pourcent_cherche_tel_quel(client: TestClient, objets: CreerObjets) -> None:
+    objets("Remise 50%", "Perceuse")
+
+    assert _titres(client, q="%") == ["Remise 50%"]
+
+
+def test_antislash_cherche_tel_quel(client: TestClient, objets: CreerObjets) -> None:
+    # \ est le caractère d'échappement choisi : il doit lui-même être échappé
+    objets("Câble USB\\C", "Câble USB C")
+
+    assert _titres(client, q="\\") == ["Câble USB\\C"]
+    assert _titres(client, q="B\\C") == ["Câble USB\\C"]
+
+
+def test_ac_04_3_recherche_trop_longue_refusee(client: TestClient, objets: CreerObjets) -> None:
+    objets("Perceuse")
+
+    assert client.get("/items", params={"q": "p" * 100}).status_code == 200
+    response = client.get("/items", params={"q": "p" * 101})
+
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"] == ["query", "q"]
