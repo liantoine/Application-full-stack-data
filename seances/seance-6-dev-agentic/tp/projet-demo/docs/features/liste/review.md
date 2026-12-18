@@ -11,6 +11,8 @@
   et `disponible`, la gestion du 422, les bornes `SKIP_MAX` / `PAGE_MAX`, et raisonner sur
   « casser la règle » pour chaque test.
 - Tests au moment de la revue : 151 backend, 35 frontend, tous verts.
+- Relecture humaine : je suis seul dans le groupe, la relecture par un autre membre n'a donc
+  pas été possible. J'ai relu moi-même le diff et le rapport du relecteur dans la PR.
 
 ## 2. Défauts relevés et suite donnée
 

@@ -12,6 +12,8 @@
   le diff de la PR #1 (`3263fde^1..3263fde^2`) comparé au projet de la séance 5. Pour chaque
   défaut, il a vérifié s'il était encore présent sur `main` (la feature Mes réservations a
   touché aux avis depuis).
+- Relecture humaine : je suis seul dans le groupe, la relecture par un autre membre n'a donc
+  pas été possible. J'ai relu moi-même le diff et le rapport du relecteur dans la PR.
 
 ## 2. Première revue (2026-11-27)
 
