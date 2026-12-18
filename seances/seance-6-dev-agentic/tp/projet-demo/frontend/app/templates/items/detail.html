@@ -10,6 +10,17 @@
 <p>Statut : {{ "Disponible" if item.disponible else "Indisponible" }}</p>
 <p>Proposé par {{ item.owner.display_name }}</p>
 
+{% if request.query_params.get("modification") == "ok" %}
+  <p class="alerte alerte-succes">Annonce mise à jour.</p>
+{% endif %}
+{# Seulement pour choisir les liens affichés : le backend revérifie la propriété #}
+{% if moi and moi.id == item.owner_id %}
+  <p class="actions-annonce">
+    <a href="/items/{{ item.id }}/modifier">Modifier</a>
+    <a href="/items/{{ item.id }}/supprimer">Supprimer</a>
+  </p>
+{% endif %}
+
 <h2>Avis</h2>
 
 {% if request.query_params.get("avis") == "ok" %}

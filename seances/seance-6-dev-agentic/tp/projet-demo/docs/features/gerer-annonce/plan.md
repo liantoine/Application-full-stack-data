@@ -54,6 +54,9 @@ Décisions techniques :
   `frontend/app/templates/items/form.html`, `frontend/app/templates/items/detail.html`,
   `frontend/tests/conftest.py`, `frontend/tests/test_gerer_annonce.py` (nouveau)
 - **Critères couverts** : AC-01.1 à AC-01.8.
+- **Écart** : `frontend/tests/test_avis.py` touché aussi. Le faux `get_item` renvoyait un objet
+  pour n'importe quel numéro ; il renvoie maintenant 404 si l'objet n'est pas dans sa liste, le
+  test du formulaire d'avis déclare donc son objet.
 
 ### Étape 3 — Supprimer son annonce (frontend)
 
