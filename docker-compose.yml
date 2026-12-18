@@ -1,0 +1,8 @@
+# Lance le projet évalué (GearShare) depuis la racine du dépôt :
+#   cp .env.example .env && docker compose up
+# Le projet lui-même est dans seances/seance-6-dev-agentic/tp/projet-demo (même commandes depuis ce dossier).
+name: gearshare
+
+include:
+  - path: seances/seance-6-dev-agentic/tp/projet-demo/docker-compose.yml
+    env_file: .env

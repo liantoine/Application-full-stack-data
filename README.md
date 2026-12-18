@@ -1,9 +1,10 @@
 # Fullstack data application — API, données et pilotage d'agent
 
-> **Rendu d'Antoine Li.** Le projet évalué (GearShare et ses features) est dans
-> [`seances/seance-6-dev-agentic/tp/projet-demo`](seances/seance-6-dev-agentic/tp/projet-demo/README.md) :
-> `cd` dans ce dossier, puis `cp .env.example .env` et `docker compose up`.
-> Les TP des autres séances sont chacun dans `seances/seance-X-.../tp/`.
+> **Rendu d'Antoine Li.** Le projet évalué (GearShare et ses features) se lance depuis la racine
+> du dépôt : `cp .env.example .env` puis `docker compose up`, site sur http://localhost:8080.
+> Le code est dans
+> [`seances/seance-6-dev-agentic/tp/projet-demo`](seances/seance-6-dev-agentic/tp/projet-demo/README.md),
+> les TP des autres séances dans `seances/seance-X-.../tp/`.
 
 Bienvenue dans ce module de dernière année (E5) — cours et TP.
 
