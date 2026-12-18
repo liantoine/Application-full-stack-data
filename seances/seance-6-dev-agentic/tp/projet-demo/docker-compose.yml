@@ -17,7 +17,13 @@ services:
   # Applique les migrations une fois puis s'arrête ; le backend attend qu'il ait réussi
   migrate:
     build: ./backend
-    env_file: .env
+    # Variables lues dans .env par Compose (ce dossier, ou la racine du dépôt via son compose)
+    environment: &env-backend
+      DATABASE_URL: ${DATABASE_URL:?copier .env.example en .env}
+      TEST_DATABASE_URL: ${TEST_DATABASE_URL:-}
+      SQL_ECHO: ${SQL_ECHO:-false}
+      JWT_SECRET: ${JWT_SECRET:?copier .env.example en .env}
+      JWT_EXPIRE_MINUTES: ${JWT_EXPIRE_MINUTES:-60}
     depends_on:
       db:
         condition: service_healthy
@@ -29,7 +35,7 @@ services:
 
   backend:
     build: ./backend
-    env_file: .env
+    environment: *env-backend
     depends_on:
       migrate:
         condition: service_completed_successfully

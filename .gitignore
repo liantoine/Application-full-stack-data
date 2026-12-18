@@ -139,3 +139,6 @@ projet/
 # SharePoint / Teams (synchro locale, jamais versionné)
 sharepoint
 sharepoint/
+
+# Fichier d'environnement local (secrets), jamais commité
+.env

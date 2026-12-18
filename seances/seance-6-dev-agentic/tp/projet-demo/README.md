@@ -14,18 +14,19 @@ docker compose up --build
 - Site : http://localhost:8080 (créer un compte avec « S'inscrire »)
 - API : http://localhost:8000/docs
 
-Le service `migrate` applique les migrations Alembic avant le démarrage du backend. Sur une base
+Les mêmes commandes marchent depuis la racine du dépôt (son `docker-compose.yml` inclut celui
+de ce dossier). Le service `migrate` applique les migrations Alembic avant le démarrage du backend. Sur une base
 neuve, la base de test `gearshare_test` est créée en même temps (`db/init/`).
 
-Tests :
+Tests (depuis la racine ou depuis ce dossier) :
 
 ```bash
 docker compose run --rm backend pytest
 docker compose run --rm --no-deps frontend pytest
 ```
 
-Les projets des séances 5 et 6 s'appellent tous les deux `projet-demo` : Compose leur donne le
-même volume. Pour lancer celui-ci à côté d'un autre, utiliser `docker compose -p gearshare up`.
+Depuis ce dossier, le projet Compose s'appelle `projet-demo`, comme celui de la séance 5 : ils
+partagent le même volume. Depuis la racine il s'appelle `gearshare`, avec sa propre base.
 
 ## Features ajoutées
 
